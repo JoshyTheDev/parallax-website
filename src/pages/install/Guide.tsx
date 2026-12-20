@@ -1,8 +1,8 @@
 import { useState } from "react";
 import "./Guide.css";
-import { commands as c } from "./content/commands";
-import { Shell } from "./components/command-block/Shell";
-import { SITE } from "./content/site";
+import { commands as c } from "../../content/commands";
+import { Shell } from "../../components/command-block/Shell";
+import { SITE } from "../../content/site";
 export function Guide() {
   const [method, set] = useState("pipx");
   const source = method === "Git";

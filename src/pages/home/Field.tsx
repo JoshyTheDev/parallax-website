@@ -1,8 +1,8 @@
 import { useState } from "react";
 import "./Field.css";
-import field from "./content/field.json";
-import { workflow } from "./content/home";
-import { projectFieldPosition } from "./lib/projection";
+import field from "../../content/field.json";
+import { workflow } from "../../content/home";
+import { projectFieldPosition } from "../../lib/projection";
 
 const positions = field.map((d) => ({
   ...d,
