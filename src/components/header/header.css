@@ -1,0 +1,353 @@
+/* Liquid-glass nav: a translucent, blurred pane with a bright top edge. The tint
+   is drawn from the page colour, so it follows the theme. */
+:root {
+  --header-h: 91px;
+  /* Light glass is clear, like the dark glass, so the page shows through. */
+  --glass-tint: rgb(255 255 255 / 0.22);
+  --glass-edge: rgb(255 255 255 / 0.65);
+  --glass-blur: blur(28px) saturate(170%);
+}
+[data-theme="dark"] {
+  /* Over the night sky the glass only darkens slightly and blurs gently, so the
+     stars stay visible through it. */
+  --glass-tint: rgb(0 0 0 / 0.22);
+  --glass-blur: blur(8px) saturate(120%);
+  --glass-edge: rgb(255 255 255 / 0.12);
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--glass-tint);
+  backdrop-filter: var(--glass-blur);
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    inset 0 -1px 0 color-mix(in srgb, var(--line) 70%, transparent);
+}
+.bar,
+.tools {
+  display: flex;
+  align-items: center;
+}
+.bar {
+  height: var(--header-h);
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 500;
+}
+.tools {
+  gap: 22px;
+}
+.tools > a {
+  gap: 7px;
+}
+.github-label,
+.github-external,
+.mobile-menu-toggle,
+.mobile-nav {
+  display: none;
+}
+.tools button {
+  width: 44px;
+  height: 44px;
+}
+.tools button svg {
+  width: 23px;
+  height: 23px;
+}
+.tools .theme-toggle:hover {
+  transform: rotate(8deg) scale(1.08);
+}
+.theme-icon {
+  display: grid;
+  place-items: center;
+}
+.theme-icon-transition {
+  animation: theme-icon-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: center;
+}
+.theme-icon svg :is(path, circle) {
+  fill: none;
+  transition: fill 320ms var(--ease);
+}
+.theme-toggle:hover .theme-icon svg :is(path, circle) {
+  fill: currentColor;
+}
+@keyframes theme-icon-in {
+  from {
+    transform: rotate(-90deg) scale(0.82);
+  }
+  to {
+    transform: rotate(0) scale(1);
+  }
+}
+.bar > nav {
+  display: flex;
+  gap: 28px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  font-size: 15px;
+  color: var(--body);
+}
+.bar > nav a {
+  position: relative;
+  padding: 8px 0;
+  transition: color 0.24s var(--ease);
+}
+/* The current page is marked with an underline rather than a filled pill. */
+.bar > nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.24s var(--ease);
+}
+.bar > nav a[aria-current] {
+  color: var(--ink);
+}
+.bar > nav a[aria-current]::after {
+  transform: scaleX(1);
+}
+.bar > nav a:is(:hover, :focus-visible) {
+  color: var(--ink);
+}
+.bar > nav a:is(:hover, :focus-visible)::after {
+  transform: scaleX(1);
+}
+@view-transition {
+  navigation: auto;
+}
+@media (max-width: 1050px) {
+  .tools {
+    gap: 12px;
+  }
+}
+@media (max-width: 820px) {
+  :root {
+    --header-h: 76px;
+  }
+}
+@media (max-width: 670px) {
+  header {
+    position: sticky;
+    top: 0;
+    padding: 0;
+    background: color-mix(in srgb, var(--paper) 97%, transparent);
+    backdrop-filter: blur(16px) saturate(120%);
+    box-shadow: inset 0 -1px 0 var(--line);
+  }
+  .bar {
+    height: var(--mobile-nav-h);
+    flex-wrap: nowrap;
+    padding: 0;
+  }
+  .bar > .logo img {
+    width: 104px;
+  }
+  .bar > nav {
+    display: none;
+  }
+  .tools {
+    gap: 4px;
+  }
+  .tools > a {
+    width: var(--mobile-target);
+    height: var(--mobile-target);
+    justify-content: center;
+  }
+  .tools > a svg:first-child {
+    width: 19px;
+    height: 19px;
+  }
+  .github-label,
+  .github-external {
+    display: none;
+  }
+  .tools .theme-toggle,
+  .mobile-menu-toggle {
+    width: var(--mobile-target);
+    height: var(--mobile-target);
+    display: inline-grid;
+    place-items: center;
+  }
+  .tools .theme-toggle svg,
+  .mobile-menu-toggle svg {
+    width: 21px;
+    height: 21px;
+  }
+  .mobile-nav {
+    position: absolute;
+    z-index: 11;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0 var(--page-gutter);
+    background: var(--paper);
+    box-shadow: 0 12px 20px color-mix(in srgb, var(--shadow) 20%, transparent);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition:
+      opacity 180ms var(--ease),
+      transform 180ms var(--ease),
+      visibility 180ms;
+  }
+  .mobile-nav-open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  .mobile-nav a {
+    min-height: 48px;
+    border-top: 1px solid var(--line);
+  }
+  .mobile-nav a[aria-current] {
+    color: var(--accent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-nav {
+      transition: none;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  header .bar {
+    transition: none;
+  }
+}
+@media (max-width: 360px) {
+  .bar img {
+    width: 108px;
+  }
+  .tools {
+    gap: 8px;
+  }
+}
+/* Where the browser accepts an SVG filter in backdrop-filter, the glass also
+   bends the backdrop at its rim. Declared after the blur-only rule above, so it
+   wins where it is supported. */
+@supports (backdrop-filter: url(#liquid-glass)) {
+  header {
+    backdrop-filter: url(#liquid-glass) var(--glass-blur);
+  }
+}
+/* Firefox accepts the SVG filter syntax but does not render it in backdrop-filter,
+   so it gets the blur-only glass instead. */
+@-moz-document url-prefix() {
+  header {
+    backdrop-filter: var(--glass-blur);
+  }
+}
+.liquid-glass-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Without backdrop blur, a translucent tint would let the page show through
+   too much, so use the solid page colour instead. */
+@supports not (backdrop-filter: blur(1px)) {
+  header,
+  .bar > nav {
+    background: var(--paper);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  header {
+    backdrop-filter: none;
+    background: var(--paper);
+  }
+}
+
+/* Desktop: the header is transparent and the bar itself is a floating glass
+   capsule. The header keeps the same total height, so
+   the hero's offset under the header does not change. Declared last so it
+   overrides the header glass above. */
+@media (min-width: 671px) {
+  header {
+    padding-top: 20px;
+    background: transparent;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .bar {
+    height: calc(var(--header-h) - 20px);
+    padding: 0 24px;
+    border: 1px solid color-mix(in srgb, var(--line) 35%, transparent);
+    border-radius: 8px;
+    background: var(--glass-tint);
+    backdrop-filter: var(--glass-blur);
+    /* A light contact shadow and a faint soft layer, so the bar sits on the
+       background rather than floating above it. */
+    box-shadow:
+      inset 0 1px 0 var(--glass-edge),
+      0 1px 2px color-mix(in srgb, var(--shadow) 18%, transparent),
+      0 4px 12px color-mix(in srgb, var(--shadow) 8%, transparent);
+  }
+  @media (max-width: 820px) {
+    header {
+      padding-top: 14px;
+    }
+    .bar {
+      height: calc(var(--header-h) - 14px);
+    }
+  }
+  @supports not (backdrop-filter: blur(1px)) {
+    .bar {
+      background: var(--paper);
+    }
+  }
+}
+/* The same rim warp, where the browser supports it. */
+@supports (backdrop-filter: url(#liquid-glass)) {
+  @media (min-width: 671px) {
+    .bar {
+      backdrop-filter: url(#liquid-glass) var(--glass-blur);
+    }
+  }
+}
+/* Firefox gets the blur-only capsule. */
+@-moz-document url-prefix() {
+  @media (min-width: 671px) {
+    .bar {
+      backdrop-filter: var(--glass-blur);
+    }
+  }
+}
+@media (min-width: 671px) and (prefers-reduced-transparency: reduce) {
+  .bar {
+    backdrop-filter: none;
+    background: var(--paper);
+  }
+}
+@media (min-width: 671px) {
+  header .bar {
+    transition:
+      background-color 260ms var(--ease),
+      border-color 260ms var(--ease),
+      box-shadow 260ms var(--ease);
+  }
+  header.header-scrolled .bar {
+    background: color-mix(in srgb, var(--paper) 96%, transparent);
+    border-color: color-mix(in srgb, var(--line) 78%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--panel) 80%, transparent),
+      0 2px 8px color-mix(in srgb, var(--shadow) 24%, transparent);
+    backdrop-filter: blur(18px) saturate(125%);
+  }
+}
+@media (min-width: 671px) and (prefers-reduced-motion: reduce) {
+  header .bar {
+    transition: none;
+  }
+}

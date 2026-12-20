@@ -1,6 +1,6 @@
 """Browser smoke test for the built site.
 
-Usage: python tests/site/smoke_site.py http://127.0.0.1:8931/parallax/
+Usage: python tests/site/smoke_site.py http://127.0.0.1:8931/
 Serve dist/ under the same path first (see README). Loads every page in public/sitemap.xml and fails on JavaScript
 errors, failed requests, broken same-site links or in-page anchors, and copy buttons that do not copy their command.
 Requires Playwright for Python with Chromium installed. Exit status 0 when all checks pass, 1 otherwise.
@@ -28,36 +28,63 @@ def check_navigation(browser: Browser, base: str) -> None:
     with browser.new_context(color_scheme="dark", reduced_motion="reduce") as ctx:
         page = ctx.new_page()
         page.goto(base)
+        assert_navigation_matches(page)
+        expect(page.locator('header nav:not(.mobile-nav) a[aria-current="page"]')).to_have_text("Home")
         expect(page.locator("html")).to_have_attribute("data-theme", "dark")
         page.keyboard.press("Tab")
         expect(page.locator(".skip")).to_be_focused()
         page.keyboard.press("Enter")
         expect(page.locator("#content")).to_be_focused()
-        page.get_by_label("Use light theme").click()
+        page.locator(".desktop-theme[aria-label='Use light theme']").click()
         expect(page.locator("html")).to_have_attribute("data-theme", "light")
-        page.locator(".workflow button").first.click()
-        expect(page.locator(".workflow button").first).to_have_attribute("aria-expanded", "true")
-        page.locator(".questions summary").first.click()
-        expect(page.locator(".questions details").first).to_have_attribute("open", "")
+        expect(page.get_by_role("heading", name="Not every discovery requires a new observation.")).to_be_visible()
+        expect(page.locator(".narrative-chapter")).to_have_count(5)
+        expect(page.get_by_role("link", name="View research evidence")).to_be_visible()
         page.reload()
         expect(page.locator("html")).to_have_attribute("data-theme", "light")
-        page.locator("nav").get_by_text("Install", exact=True).click()
+        page.locator("header nav:not(.mobile-nav)").get_by_text("Install", exact=True).click()
         expect(page).to_have_url(base + "get-started.html")
+        expect(page.locator('header nav:not(.mobile-nav) a[aria-current="page"]')).to_have_text("Install")
         expect(page.locator(".guide")).to_be_visible()
+        expect(page.locator('.guide-nav a[aria-current="location"]')).to_have_text(
+            "01Installation"
+        )
         expect(page.locator("html")).to_have_attribute("data-theme", "light")
+        page.locator(".guide-nav").get_by_text("Synthetic test").click()
+        expect(page).to_have_url(base + "get-started.html#synthetic")
+        expect(page.locator('.guide-nav a[aria-current="location"]')).to_have_text(
+            "02Synthetic test"
+        )
         page.locator(".methods").get_by_role("button", name="uv", exact=True).click()
         expect(page.locator(".shell code").first).to_contain_text("uv tool install")
         page.locator(".methods").get_by_role("button", name="Git", exact=True).click()
         expect(page.locator(".shell code").first).to_contain_text("git clone")
         page.get_by_text("Download without Git").click()
         expect(page.locator(".guide details")).to_have_attribute("open", "")
-        page.get_by_label("Use dark theme").click()
+        page.locator(".desktop-theme[aria-label='Use dark theme']").click()
         expect(page.locator("html")).to_have_attribute("data-theme", "dark")
         page.reload()
         expect(page.locator("html")).to_have_attribute("data-theme", "dark")
-        page.locator("nav").get_by_text("Observations").click()
-        expect(page).to_have_url(base + "index.html#content")
-        expect(page.locator(".field")).to_be_visible()
+        page.locator("header nav:not(.mobile-nav)").get_by_text("Home", exact=True).click()
+        expect(page).to_have_url(base + "index.html")
+        expect(page.locator('header nav:not(.mobile-nav) a[aria-current="page"]')).to_have_text("Home")
+        expect(page.locator(".narrative-chapter")).to_have_count(5)
+
+
+def assert_navigation_matches(page) -> None:
+    read_links = """links => links.map(link => {
+        const url = new URL(link.href, location.href);
+        if (url.pathname.endsWith("/")) url.pathname += "index.html";
+        return [link.textContent.trim(), url.href];
+    })"""
+    header_links = page.locator("header nav a").evaluate_all(read_links)
+    header_links += page.locator("header .tools a[href^='https://github.com/']").evaluate_all(read_links)
+    footer_links = page.locator("footer nav a").evaluate_all(read_links)
+    assert all(link in footer_links for link in header_links), (
+        page.url,
+        header_links,
+        footer_links,
+    )
 
 
 def check_mobile_and_layout(browser: Browser, base: str) -> None:
@@ -67,19 +94,48 @@ def check_mobile_and_layout(browser: Browser, base: str) -> None:
             reduced_motion="reduce",
             permissions=["clipboard-write", "clipboard-read"],
         ) as ctx:
+            ctx.add_init_script(
+                "localStorage.setItem('parallax-home-theme', " + repr(theme) + ")"
+            )
             page = ctx.new_page()
             for width in [390, 768, 1024, 1440]:
                 page.set_viewport_size({"width": width, "height": 850})
                 for url in (base, base + "get-started.html"):
                     page.goto(url)
+                    assert_navigation_matches(page)
+                    active_label = "Install" if url.endswith("get-started.html") else "Home"
+                    expect(page.locator('header nav:not(.mobile-nav) a[aria-current="page"]')).to_have_text(
+                        active_label
+                    )
                     expect(page.locator("html")).to_have_attribute("data-theme", theme)
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (theme, width, url)
+                    if width <= 670:
+                        expect(page.locator("header")).to_have_css("position", "sticky")
+                        expect(page.locator(".bar > .logo")).to_be_visible()
+                        expect(page.locator(".tools > a")).to_be_visible()
+                        expect(page.locator(".mobile-menu-toggle")).to_be_visible()
+                        expect(page.locator(".desktop-theme")).to_be_visible()
+                        menu = page.get_by_role("button", name="Open navigation menu")
+                        menu.click()
+                        expect(page.locator("#mobile-primary-navigation").get_by_role("link", name="Home")).to_be_visible()
+                        expect(page.locator("#mobile-primary-navigation").get_by_role("link", name="Install")).to_be_visible()
+                        expect(page.get_by_role("button", name="Close navigation menu")).to_have_attribute("aria-expanded", "true")
+                        page.keyboard.press("Escape")
+                        expect(page.get_by_role("button", name="Open navigation menu")).to_be_focused()
                     if url.endswith("get-started.html"):
                         page.locator(".methods").get_by_role("button", name="pip", exact=True).click()
                         expect(page.locator(".shell code").first).to_contain_text("python3 -m venv")
                     else:
-                        page.locator(".workflow button").nth(1).click()
-                        expect(page.locator(".workflow button").nth(1)).to_have_attribute("aria-expanded", "true")
+                        expect(page.locator(".narrative-chapter")).to_have_count(5)
+
+
+def check_motion_preferences(browser: Browser, base: str) -> None:
+    for preference, expected in (("no-preference", True), ("reduce", False)):
+        with browser.new_context(reduced_motion=preference) as ctx:
+            page = ctx.new_page()
+            page.goto(base)
+            playback = page.get_by_role("button", name="Pause animation")
+            expect(playback).to_have_count(1 if expected else 0)
 
 
 def check_copy_fallback(browser: Browser, base: str) -> None:
@@ -98,12 +154,66 @@ def check_copy_fallback(browser: Browser, base: str) -> None:
         assert page.evaluate("getSelection().toString()").strip() == block.locator("code").inner_text().strip()
 
 
+def check_keyboard_access(browser: Browser, base: str) -> None:
+    with browser.new_context(reduced_motion="reduce") as ctx:
+        page = ctx.new_page()
+        page.goto(base)
+        page.keyboard.press("Tab")
+        expect(page.locator(".skip")).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page.locator("#content")).to_be_focused()
+        seen = []
+        for _ in range(32):
+            page.keyboard.press("Tab")
+            seen.append(
+                page.evaluate(
+                    """() => {
+                      const e = document.activeElement;
+                      return e?.getAttribute('aria-label') || e?.innerText?.trim() || '';
+                    }"""
+                )
+            )
+        assert any(label in ("Use dark theme", "Use light theme") for label in seen), seen
+        assert any("Installation guide" in label for label in seen), seen
+        expect(page.get_by_role("heading", name="Explore the archives yourself.")).to_be_visible()
+        page = ctx.new_page()
+        page.goto(base + "get-started.html")
+        page.keyboard.press("Tab")
+        expect(page.locator(".skip")).to_be_focused()
+        for _ in range(24):
+            page.keyboard.press("Tab")
+        assert page.evaluate("document.activeElement !== document.body")
+        assert page.locator(":focus-visible").count() == 1
+        git = page.get_by_role("button", name="Git", exact=True)
+        git.focus()
+        page.keyboard.press("Space")
+        expect(git).to_have_attribute("aria-pressed", "true")
+        git_details = page.locator(".git-download")
+        git_details.locator("summary").focus()
+        page.keyboard.press("Enter")
+        expect(git_details).to_have_attribute("open", "")
+        uv = page.get_by_role("button", name="uv", exact=True)
+        uv.focus()
+        page.keyboard.press("Space")
+        expect(uv).to_have_attribute("aria-pressed", "true")
+
+
 def main(base: str) -> int:
     base = base.rstrip("/") + "/"
     problems: list[str] = []
     checked: set[str] = set()
     with sync_playwright() as p:
         browser = p.chromium.launch()
+        error_page = browser.new_page()
+        error_response = error_page.goto(base + "404.html")
+        expect(error_page.get_by_role("heading", name="Page not found")).to_be_visible()
+        expect(error_page.locator(".not-found-header .logo")).to_be_visible()
+        expect(error_page.locator("footer.site-footer")).to_be_visible()
+        expect(error_page.locator(".not-found-header nav")).to_have_count(0)
+        expect(error_page.get_by_role("link", name="Return to the Parallax home page")).to_have_attribute("href", "index.html")
+        if error_response is None or error_response.status >= 400:
+            problems.append("custom 404 document could not be loaded directly")
+        error_page.close()
         for url in sitemap_paths(base):
             ctx = browser.new_context(permissions=["clipboard-read", "clipboard-write"], reduced_motion="reduce")
             page = ctx.new_page()
@@ -118,6 +228,20 @@ def main(base: str) -> int:
                 continue
             page.wait_for_selector("main")
             problems += [f"{url}: {e}" for e in errors]
+
+            github_links = page.locator(
+                ".tools a[href^='https://github.com/'], "
+                ".footer-social[href^='https://github.com/']"
+            )
+            for i in range(github_links.count()):
+                link = github_links.nth(i)
+                icon = link.locator("svg.octicon-mark-github[aria-hidden='true']")
+                if icon.count() != 1:
+                    problems.append(f"{url}: GitHub link is missing its decorative logo")
+                elif not icon.evaluate(
+                    "(svg) => getComputedStyle(svg).fill === getComputedStyle(svg.closest('a')).color"
+                ):
+                    problems.append(f"{url}: GitHub logo does not inherit link color")
 
             # Same-site links resolve (each target checked once).
             for href in page.eval_on_selector_all("a[href]", "els => els.map(e => e.getAttribute('href'))"):
@@ -141,13 +265,26 @@ def main(base: str) -> int:
                 block = blocks.nth(i)
                 expected = block.locator("code").inner_text().strip()
                 block.locator("[data-slot=copy-button]").click()
+                if url.endswith("get-started.html") and i == 0:
+                    expect(block.locator("[data-slot=copy-button]")).to_have_attribute(
+                        "aria-label", "Copied to clipboard"
+                    )
+                    expect(block.locator("[data-slot=copy-button]")).to_have_attribute(
+                        "aria-label", "Copy to clipboard", timeout=2500
+                    )
                 copied = page.evaluate("() => navigator.clipboard.readText()").strip()
                 if copied != expected:
                     problems.append(f"{url}: copy block {i} copied {copied[:60]!r}")
             copy_blocks = blocks.count()
             ctx.close()
             print(f"ok   {url} ({copy_blocks} copy blocks)")
-        for check in (check_navigation, check_mobile_and_layout, check_copy_fallback):
+        for check in (
+            check_navigation,
+            check_mobile_and_layout,
+            check_motion_preferences,
+            check_copy_fallback,
+            check_keyboard_access,
+        ):
             try:
                 check(browser, base)
                 print(f"ok   {check.__name__}")
@@ -162,4 +299,4 @@ def main(base: str) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8931/parallax/"))
+    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8931/"))

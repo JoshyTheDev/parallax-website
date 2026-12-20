@@ -1,0 +1,24 @@
+.logo {
+  display: grid;
+}
+.logo img {
+  grid-area: 1 / 1;
+  transition: opacity 0.32s var(--ease);
+}
+.logo .night {
+  opacity: 0;
+}
+[data-theme="dark"] .logo .day {
+  opacity: 0;
+}
+[data-theme="dark"] .logo .night {
+  opacity: 1;
+}
+.bar img {
+  width: 132px;
+}
+@media (max-width: 1050px) {
+  .bar img {
+    width: 115px;
+  }
+}

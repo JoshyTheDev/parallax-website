@@ -14,6 +14,18 @@ runs:
       shell: bash
       run: npm ci
 
+    - name: Check formatting
+      shell: bash
+      run: npm run format:check
+
+    - name: Validate HTML documents
+      shell: bash
+      run: npm run validate:html
+
+    - name: Test sitemap generation
+      shell: bash
+      run: npm run test:sitemap
+
     - name: Check types
       shell: bash
       run: npm run typecheck

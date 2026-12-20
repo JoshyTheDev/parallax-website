@@ -1,19 +1,66 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
-// The site is served from the GitHub Pages project path, so development and preview use the same base as the
-// build. Set SITE_BASE to change it (for example SITE_BASE=/ for a custom domain).
-export default defineConfig(({ mode }) => {
+import { fileURLToPath, URL } from "node:url";
+import { SOFTWARE_REPOSITORY_URL } from "./src/config/repository.ts";
+
+async function getLatestReleaseTag() {
+  const apiUrl = SOFTWARE_REPOSITORY_URL.replace(
+    "https://github.com/",
+    "https://api.github.com/repos/",
+  );
+  const response = await fetch(`${apiUrl}/releases?per_page=1`, {
+    headers: {
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not resolve the latest Parallax release: ${response.status} ${response.statusText}`,
+    );
+  }
+
+  const releases: unknown = await response.json();
+  const first = Array.isArray(releases) ? releases[0] : undefined;
+  const tag =
+    first && typeof first === "object" && "tag_name" in first
+      ? first.tag_name
+      : undefined;
+
+  if (
+    typeof tag !== "string" ||
+    !/^v\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(tag)
+  ) {
+    throw new Error("GitHub returned no valid Parallax release tag.");
+  }
+
+  return tag;
+}
+
+// The site is served at the custom domain root. Set SITE_BASE only when a different deployment path is needed.
+export default defineConfig(async ({ mode }) => {
   const env = loadEnv(mode, ".", "SITE_");
+  const releaseTag =
+    env.SITE_RELEASE_TAG?.trim() || (await getLatestReleaseTag());
   return {
-    base: env.SITE_BASE ?? "/parallax/",
+    base: env.SITE_BASE ?? "/",
+    define: { __SITE_RELEASE_TAG__: JSON.stringify(releaseTag) },
     plugins: [react()],
-    server: { host: "127.0.0.1", port: 4173, strictPort: true },
-    preview: { host: "127.0.0.1", port: 4173, strictPort: true },
+    resolve: {
+      alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+    },
+    server: { host: "0.0.0.0", port: 4173, strictPort: true },
+    preview: { host: "0.0.0.0", port: 4173, strictPort: true },
     build: {
       rollupOptions: {
         input: {
           home: "index.html",
           install: "get-started.html",
+          privacy: "privacy.html",
+          data: "data.html",
+          accessibility: "accessibility.html",
+          notFound: "404.html",
         },
       },
     },

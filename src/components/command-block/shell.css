@@ -1,0 +1,72 @@
+.shell {
+  background: var(--panel);
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  padding: 22px;
+  margin-top: 16px;
+  position: relative;
+}
+.shell button {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--body);
+  background: transparent;
+  padding: 4px;
+  border: 0;
+  cursor: pointer;
+}
+.shell .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.shell button:hover {
+  color: var(--heading);
+}
+.shell button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.shell pre {
+  line-height: 1.65;
+  white-space: pre-wrap;
+  margin: 0 76px 0 0;
+  font-size: 14px;
+}
+.shell code {
+  overflow-wrap: anywhere;
+}
+.shell .exe {
+  color: var(--exe);
+  font-weight: bold;
+}
+.shell .flag {
+  color: var(--flag);
+}
+.shell .string {
+  color: var(--string);
+}
+.shell .comment {
+  color: var(--body);
+  font-style: italic;
+}
+@media (max-width: 1050px) {
+  .shell {
+    padding: 55px 16px 18px;
+  }
+  .shell pre {
+    margin: 0;
+  }
+}

@@ -16,6 +16,33 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://prllx.space/get-started.html" />
     <meta property="og:site_name" content="Parallax" />
+    <meta
+      property="og:description"
+      content="Install and run the standalone Parallax asteroid detection example, including the synthetic demonstration and the public Pan-STARRS1 example."
+    />
+    <meta
+      property="og:image"
+      content="https://prllx.space/social-preview.svg"
+    />
+    <meta
+      property="og:image:alt"
+      content="Parallax, archival asteroid research"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Get started · Parallax" />
+    <meta
+      name="twitter:description"
+      content="Install and run the standalone Parallax asteroid detection example, including the synthetic demonstration and the public Pan-STARRS1 example."
+    />
+    <meta
+      name="twitter:image"
+      content="https://prllx.space/social-preview.svg"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="Parallax, archival asteroid research"
+    />
+    <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
     <link
       rel="icon"
       href="/src/assets/brand/favicon.svg"
@@ -42,16 +69,12 @@
         try {
           saved = localStorage.getItem("parallax-home-theme");
         } catch (e) {}
-        document.documentElement.dataset.theme =
-          saved ||
-          (matchMedia("(prefers-color-scheme: dark)").matches
-            ? "dark"
-            : "light");
+        document.documentElement.dataset.theme = saved || "dark";
       })();
     </script>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/app/main.tsx"></script>
   </body>
 </html>

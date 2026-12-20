@@ -1,31 +1,40 @@
 # Parallax website
 
-The public website for Parallax contains a landing page and the installation guide. It is built with React, TypeScript, Vite and CSS, and published with GitHub Pages at `prllx.space`.
+This repository contains the public website for Parallax: a landing page, installation guide, privacy policy and accessibility statement. The scientific research software is maintained separately in [JoshyTheDev/parallax](https://github.com/JoshyTheDev/parallax); this repository contains the website only. The site is built with React, TypeScript, Vite and CSS, and published with GitHub Pages at `prllx.space`.
 
 ## Develop
 
-Requires Node.js 22.12 or newer on the Node.js 22 release line, or a newer release.
+Requires Node.js 22.12 or newer on the Node.js 22 release line, or a newer release. Python 3 is required for sitemap generation and site checks.
 
 ```sh
 npm install
-npm run dev          # http://127.0.0.1:4173/parallax/
-npm run typecheck    # TypeScript
-npm run build        # writes dist/
-npm run preview      # serves dist/ at the same address
-npm run format:check # Prettier formatting
-npm run format       # Apply Prettier formatting
+npm run dev            # http://127.0.0.1:4173/
+npm run sitemap:update # Regenerate public/sitemap.xml from HTML canonicals
+npm run test:sitemap   # Test sitemap generation
+npm run test:a11y      # axe-core and narrow reflow checks (requires built site server)
+npm run typecheck      # TypeScript
+npm run build          # Updates sitemap, then writes dist/
+npm run preview        # Serves dist/ at the same address
+npm run format:check   # Prettier formatting
+npm run format         # Apply Prettier formatting
 ```
+
+## Parallel website development
+
+The latest published Parallax release tag, including prereleases, is resolved from GitHub when Vite starts. Set `SITE_RELEASE_TAG` to use a specific tag or build without querying GitHub.
 
 ## Website structure
 
-The two HTML entries load the same React entry point. Their `data-page` attributes select the landing page or installation guide. `src/App.tsx` provides the shared page shell; the landing page content and styles live in `src/pages/home/`, and the installation guide lives in `src/pages/install/`. Shared repository, release, page, and theme constants live in `src/content/site.ts`; landing-page copy lives in `src/content/home.ts`.
+The two HTML entries load the same `src/app/main.tsx` entry. Their `data-page` attributes select a route in `src/app/app.tsx`; app routes compose feature pages inside the shared page layout. This keeps the existing direct URLs without adding a client-side routing dependency. `npm run build` updates `public/sitemap.xml` from canonical links in root HTML entries before building.
 
-Shared components live under `src/components/`, including header, footer, logo, and command block. Theme and scroll-spy behavior are in `src/hooks/`; global tokens, typography, and resets are in `src/styles/global.css`.
+Feature code lives in `src/features/`. `home/` owns the landing page, Field visualization, plot data, projection, copy, and scroll-spy hook. `installation/` owns the installation guide and its commands. Shared repository, release, page, and theme configuration is in `src/config/`. Shared header, footer, logo, and command display are in `src/components/`; theme state is in `src/hooks/use-theme.ts`. Import paths use the `@/` alias.
 
-The field plot in `src/pages/home/Field.tsx` uses `src/content/field.json`, containing sky coordinates and screening labels from the real example. Tracklet IDs are matched from the example's `tracklet_members.csv`. Positions are shown east left, north up. T001 matches the supplied reference; T002 remains an unconfirmed candidate.
+The Field plot in `src/features/home/components/field.tsx` uses `src/features/home/data/field.json`, containing sky coordinates and screening labels from the real example. Tracklet IDs are matched from the example's `tracklet_members.csv`. Positions are shown east left, north up. T001 matches the supplied reference; T002 remains an unconfirmed candidate. The site targets WCAG 2.2 AA; see the Accessibility page for evaluation scope and limitations.
 
-`robots.txt`, `sitemap.xml`, `.nojekyll`, and the Inter font's `OFL.txt` are included in the deployed site.
+Directories for providers, stores, API clients, testing helpers, and generic utilities are intentionally omitted: this static site has no corresponding code to own.
+
+`robots.txt`, `sitemap.xml`, `.nojekyll`, and the font and software license notices in `public/` are included in the deployed site. See [Third-party notices](public/THIRD-PARTY-NOTICES.md) for bundled website dependencies.
 
 ## Check production output
 
-Run `npm run build` and `python3 tests/site/check_build.py dist`, then `npm run preview`. With Python Playwright and Chromium installed, install `tests/site/requirements.txt` and run `python3 tests/site/smoke_site.py http://127.0.0.1:4173/parallax/` in a second terminal. `SITE_BASE=/ npm run build` targets the custom domain.
+Run `npm run format:check`, `npm run typecheck`, `npm run build`, and `python3 tests/site/check_build.py dist`, then `npm run preview`. With Python Playwright and Chromium installed, run `python3 tests/site/smoke_site.py http://127.0.0.1:4173/` and `python3 tests/site/accessibility_test.py http://127.0.0.1:4173/`. The browser checks cover page navigation, theme persistence, responsive layout, reduced motion, command copying, WCAG-tagged axe checks in both themes, and text-spacing reflow at 320 CSS pixels. The site builds for the root path used by `prllx.space`.

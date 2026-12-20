@@ -1,0 +1,192 @@
+[data-theme="dark"] main:has(.guide) {
+  --paper: #0b0b0a;
+  --ink: #f0e8d6;
+  --body: #d4cdbd;
+  --line: #302d27;
+  --control-line: #8a8374;
+  --panel: #181713;
+  --active: #2c2a24;
+  --accent: #e3b873;
+  background: var(--paper);
+  color: var(--ink);
+}
+[data-theme="dark"] header:has(+ main .guide) {
+  --ink: #f0e8d6;
+  --body: #d4cdbd;
+  --line: #302d27;
+  --glass-tint: #0b0b0a;
+  --glass-edge: #302d27;
+  background: var(--glass-tint);
+  backdrop-filter: none;
+}
+.guide {
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr);
+  gap: 7%;
+  align-items: start;
+}
+.guide aside {
+  position: sticky;
+  top: 143px;
+  margin-top: 46px;
+}
+.guide aside h1 {
+  font-size: 36px;
+}
+.guide aside > p {
+  margin-top: 12px;
+  font-size: 15px;
+}
+.guide section {
+  padding: 46px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+/* The last section ends the page content, so the footer's border takes over. */
+.guide section:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.guide h2 {
+  font-size: 31px;
+}
+.guide-nav {
+  display: grid;
+  gap: 4px;
+  margin-top: 20px;
+}
+.guide-nav a {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px;
+  border-radius: 6px;
+  color: var(--body);
+  font-size: 15px;
+}
+.guide-nav-number {
+  font-variant-numeric: tabular-nums;
+}
+.guide-nav a[aria-current="location"] {
+  color: var(--accent);
+  font-weight: 500;
+}
+.guide p a,
+.guide section a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.guide-release-link,
+.guide-source-link {
+  gap: 7px;
+  align-items: center;
+}
+.methods {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(50px, 1fr));
+  width: fit-content;
+  background: var(--panel);
+  border-radius: 7px;
+  border: 1px solid var(--control-line);
+  padding: 6px;
+  position: relative;
+}
+.methods::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  width: calc((100% - 12px) / 4);
+  border-radius: 6px;
+  background: var(--active);
+  transform: translateX(0);
+  transition: transform 0.44s cubic-bezier(0.22, 0.68, 0, 1);
+}
+.methods:has(button:nth-child(2)[aria-pressed="true"])::before {
+  transform: translateX(100%);
+}
+.methods:has(button:nth-child(3)[aria-pressed="true"])::before {
+  transform: translateX(200%);
+}
+.methods:has(button:nth-child(4)[aria-pressed="true"])::before {
+  transform: translateX(300%);
+}
+.guide p {
+  max-width: none;
+}
+.methods button {
+  position: relative;
+  z-index: 1;
+  justify-self: stretch;
+  min-height: 44px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.methods button:hover {
+  color: var(--ink);
+}
+.guide .git-download {
+  margin-top: 20px;
+}
+.guide .git-download summary {
+  min-height: 44px;
+  padding: 6px 0;
+  color: color-mix(in srgb, var(--ink) 65%, var(--body));
+  cursor: pointer;
+  gap: 16px;
+}
+.git-download-title {
+  display: flex;
+  align-items: flex-start;
+  line-height: 1.35;
+}
+.git-download-title > span {
+  font-size: 15px;
+  font-weight: 500;
+}
+.git-download summary > svg {
+  flex: 0 0 auto;
+  color: var(--body);
+  transition: transform 0.24s var(--ease);
+}
+.git-download[open] summary > svg {
+  transform: rotate(180deg);
+}
+.git-download-content {
+  padding: 0 0 12px;
+}
+.git-download-content p {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+.git-download-content .shell {
+  margin-top: 0;
+}
+@media (max-width: 820px) {
+  .guide {
+    grid-template-columns: 100%;
+    gap: 28px;
+  }
+  .guide aside {
+    position: static;
+    margin-top: 32px;
+  }
+}
+@media (max-width: 670px) {
+  .guide aside h1 {
+    width: auto;
+    margin: 0;
+  }
+  .guide section {
+    padding: 28px 0;
+  }
+  .methods button {
+    padding: 8px 12px;
+  }
+}

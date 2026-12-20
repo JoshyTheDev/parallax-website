@@ -1,0 +1,18 @@
+import { SOFTWARE_REPOSITORY_URL, WEBSITE_REPOSITORY_URL } from "./repository";
+
+export const SITE = {
+  repoUrl: WEBSITE_REPOSITORY_URL,
+  softwareRepoUrl: SOFTWARE_REPOSITORY_URL,
+  releaseTag: __SITE_RELEASE_TAG__,
+  themePreferenceKey: "parallax-home-theme",
+  homePage: "index.html",
+  installPage: "get-started.html",
+  accessibilityPage: "accessibility.html",
+} as const;
+
+export const NAV_LINKS = [
+  { id: "home", label: "Home", href: SITE.homePage },
+  { id: "install", label: "Install", href: SITE.installPage },
+] as const;
+
+export const GITHUB_LINK = { label: "GitHub", href: SITE.repoUrl } as const;

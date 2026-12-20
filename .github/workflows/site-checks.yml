@@ -2,7 +2,7 @@ name: Site checks
 
 on:
   pull_request:
-    branches: [demo]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -13,6 +13,8 @@ jobs:
     name: Build, static checks and browser smoke test
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      SITE_RELEASE_TAG: v0.0.0-ci
     steps:
       - name: Check out the site
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,10 +34,10 @@ jobs:
           python -m pip install --disable-pip-version-check -r tests/site/requirements.txt
           python -m playwright install --with-deps chromium
 
-      - name: Serve the build at the GitHub Pages path and run the browser smoke test
+      - name: Serve the build at the custom domain root and run browser checks
         run: |
-          mkdir -p serve/parallax
-          cp -r dist/. serve/parallax/
+          cp -r dist serve
           python -m http.server 8931 --bind 127.0.0.1 --directory serve &
           sleep 2
-          python tests/site/smoke_site.py http://127.0.0.1:8931/parallax/
+          python tests/site/smoke_site.py http://127.0.0.1:8931/
+          python tests/site/accessibility_test.py http://127.0.0.1:8931/

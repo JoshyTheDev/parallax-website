@@ -18,22 +18,52 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://prllx.space/" />
     <meta property="og:site_name" content="Parallax" />
+    <meta
+      property="og:description"
+      content="Parallax searches archival sky-survey images for moving objects."
+    />
+    <meta
+      property="og:image"
+      content="https://prllx.space/social-preview.svg"
+    />
+    <meta
+      property="og:image:alt"
+      content="Parallax, archival asteroid research"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Parallax · Archival asteroid research"
+    />
+    <meta
+      name="twitter:description"
+      content="Search archival sky-survey images for moving objects."
+    />
+    <meta
+      name="twitter:image"
+      content="https://prllx.space/social-preview.svg"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="Parallax, archival asteroid research"
+    />
     <link
       rel="icon"
       href="/src/assets/brand/favicon.svg"
       type="image/svg+xml"
     />
+    <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
     <style>
       /* Background before the stylesheet loads, so a page does not flash white.  */
       html {
-        background: #101111;
+        background: #10100e;
         color-scheme: dark;
       }
       html[data-page="home"] {
-        background: #101111;
+        background: #10100e;
       }
       html[data-theme="light"] {
-        background: #fafaf8;
+        background: #f6f2e8;
         color-scheme: light;
       }
     </style>
@@ -44,16 +74,12 @@
         try {
           saved = localStorage.getItem("parallax-home-theme");
         } catch (e) {}
-        document.documentElement.dataset.theme =
-          saved ||
-          (matchMedia("(prefers-color-scheme: dark)").matches
-            ? "dark"
-            : "light");
+        document.documentElement.dataset.theme = saved || "dark";
       })();
     </script>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/app/main.tsx"></script>
   </body>
 </html>
