@@ -46,17 +46,6 @@
 .start {
   align-items: center;
 }
-.btn {
-  padding: 11px 19px;
-  border-radius: 8px;
-  background: var(--ink);
-  color: var(--paper);
-  font-weight: 550;
-}
-.btn:hover {
-  transform: translateY(-2px);
-  color: var(--paper);
-}
 @media (max-width: 1050px) {
   .start,
   .questions {
