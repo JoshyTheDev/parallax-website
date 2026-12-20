@@ -1,0 +1,57 @@
+<!doctype html>
+<html data-page="install" lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Get started · Parallax</title>
+    <link rel="canonical" href="https://prllx.space/get-started.html" />
+    <meta
+      name="description"
+      content="Install and run the standalone Parallax asteroid detection example, including the synthetic demonstration and the public Pan-STARRS1 example."
+    />
+    <meta property="og:title" content="Get started · Parallax" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://prllx.space/get-started.html" />
+    <meta property="og:site_name" content="Parallax" />
+    <link
+      rel="icon"
+      href="/src/assets/brand/favicon.svg"
+      type="image/svg+xml"
+    />
+    <style>
+      /* Background before the stylesheet loads, so a page does not flash white.  */
+      html {
+        background: #101111;
+        color-scheme: dark;
+      }
+      html[data-page="home"] {
+        background: #101111;
+      }
+      html[data-theme="light"] {
+        background: #fafaf8;
+        color-scheme: light;
+      }
+    </style>
+    <script>
+      // Apply the saved or system theme before the page paints.
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem("parallax-home-theme");
+        } catch (e) {}
+        document.documentElement.dataset.theme =
+          saved ||
+          (matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light");
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

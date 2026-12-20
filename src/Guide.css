@@ -1,0 +1,82 @@
+.guide {
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr);
+  gap: 7%;
+  align-items: start;
+}
+.guide aside {
+  position: sticky;
+  top: 110px;
+  margin-top: 52px;
+}
+.guide aside h1 {
+  font-size: 36px;
+}
+.guide section {
+  padding: 46px 0;
+}
+.guide h2 {
+  font-size: 31px;
+}
+aside > a {
+  display: flex;
+  padding: 7px 0;
+  font-size: 15px;
+}
+.guide p a,
+.guide section a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.methods {
+  transition:
+    background-color 0.32s,
+    color 0.32s,
+    border-color 0.32s,
+    transform 0.24s var(--ease);
+  background: var(--panel);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  padding: 6px;
+}
+.guide section {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+.guide p {
+  max-width: none;
+}
+.methods {
+  display: flex;
+  width: fit-content;
+}
+.methods button {
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+.methods button[aria-pressed="true"] {
+  background: var(--active);
+}
+.guide summary {
+  margin-top: 20px;
+  color: var(--accent);
+}
+@media (max-width: 820px) {
+  .guide {
+    grid-template-columns: 100%;
+    gap: 28px;
+  }
+  .guide aside {
+    position: static;
+    margin-top: 32px;
+  }
+}
+@media (max-width: 670px) {
+  .guide section {
+    padding: 28px 0;
+  }
+  .methods button {
+    padding: 8px 12px;
+  }
+}
