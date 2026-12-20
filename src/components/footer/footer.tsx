@@ -56,7 +56,9 @@ export function Footer() {
               Third-party licences
             </a>
             {" · "}
-            <a href="/THIRD-PARTY-NOTICES.md">Website dependency licences</a>
+            <a href={`${import.meta.env.BASE_URL}THIRD-PARTY-NOTICES.md`}>
+              Website dependency licences
+            </a>
           </p>
           <a className="back-to-top" href="#top">
             Back to top <span aria-hidden="true">↑</span>

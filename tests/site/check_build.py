@@ -16,11 +16,11 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 
-from site_test_constants import GITHUB_PAGES_BASE_PATH, PRODUCTION_BASE_URL
+from site_test_constants import PRODUCTION_BASE_URL
 
 REPO = Path(__file__).resolve().parents[2]
 DIST = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else REPO / "dist"
-BASE_PATH = os.environ.get("SITE_BASE", GITHUB_PAGES_BASE_PATH)
+BASE_PATH = os.environ.get("SITE_BASE", "/")
 BASE_URL = PRODUCTION_BASE_URL
 SKIP_SCHEMES = ("http://", "https://", "mailto:", "tel:", "data:", "javascript:", "#")
 

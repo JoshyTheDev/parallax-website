@@ -136,6 +136,18 @@ def check_motion_preferences(browser: Browser, base: str) -> None:
             page.goto(base)
             playback = page.get_by_role("button", name="Pause animation")
             expect(playback).to_have_count(1 if expected else 0)
+            if expected:
+                page.wait_for_function(
+                    """() => {
+                      const canvas = document.querySelector('.hero-sky');
+                      if (!(canvas instanceof HTMLCanvasElement) || !canvas.width || !canvas.height) return false;
+                      const context = canvas.getContext('2d');
+                      if (!context) return false;
+                      const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+                      for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 0) return true;
+                      return false;
+                    }"""
+                )
 
 
 def check_copy_fallback(browser: Browser, base: str) -> None:
@@ -221,12 +233,19 @@ def main(base: str) -> int:
             page.on("pageerror", lambda e: errors.append(f"pageerror {e}"))
             page.on("console", lambda m: errors.append(f"console {m.text}") if m.type == "error" else None)
             page.on("response", lambda r: errors.append(f"HTTP {r.status} {r.url}") if r.status >= 400 else None)
+            page.on("requestfailed", lambda r: errors.append(f"request failed {r.url}: {r.failure}"))
             response = page.goto(url, wait_until="networkidle")
             if response is None or response.status >= 400:
                 problems.append(f"{url}: HTTP {response.status if response else 'no response'}")
                 ctx.close()
                 continue
-            page.wait_for_selector("main")
+            page.wait_for_function("document.documentElement.dataset.appMounted === 'true'")
+            page.wait_for_selector("main h1:visible")
+            if page.locator("#root").evaluate("element => element.childElementCount") == 0:
+                problems.append(f"{url}: React mounted without rendering page content")
+            page.reload(wait_until="networkidle")
+            page.wait_for_function("document.documentElement.dataset.appMounted === 'true'")
+            page.wait_for_selector("main h1:visible")
             problems += [f"{url}: {e}" for e in errors]
 
             github_links = page.locator(

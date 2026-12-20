@@ -1,6 +1,8 @@
 name: Site checks
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -14,7 +16,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      SITE_RELEASE_TAG: v0.0.0-ci
+      SITE_BASE: /
+      GITHUB_TOKEN: ${{ github.token }}
     steps:
       - name: Check out the site
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -23,6 +26,14 @@ jobs:
 
       - name: Set up and build
         uses: ./.github/actions/setup-build
+
+      - name: Build for the GitHub Pages subpath
+        env:
+          SITE_BASE: /parallax-website/
+        run: |
+          cp -r dist root-dist
+          npm run build
+          python3 tests/site/check_build.py dist
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -34,10 +45,18 @@ jobs:
           python -m pip install --disable-pip-version-check -r tests/site/requirements.txt
           python -m playwright install --with-deps chromium
 
-      - name: Serve the build at the custom domain root and run browser checks
+      - name: Verify root and GitHub Pages subpath builds in browsers
         run: |
-          cp -r dist serve
-          python -m http.server 8931 --bind 127.0.0.1 --directory serve &
+          mkdir -p serve-root serve-subpath/parallax-website
+          cp -r root-dist/. serve-root/
+          cp -r dist/. serve-subpath/parallax-website/
+          python -m http.server 8931 --bind 127.0.0.1 --directory serve-root &
+          ROOT_PID=$!
+          python -m http.server 8932 --bind 127.0.0.1 --directory serve-subpath &
+          SUBPATH_PID=$!
+          trap 'kill "$ROOT_PID" "$SUBPATH_PID" 2>/dev/null || true' EXIT
           sleep 2
           python tests/site/smoke_site.py http://127.0.0.1:8931/
           python tests/site/accessibility_test.py http://127.0.0.1:8931/
+          python tests/site/smoke_site.py http://127.0.0.1:8932/parallax-website/
+          python tests/site/accessibility_test.py http://127.0.0.1:8932/parallax-website/
