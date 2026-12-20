@@ -1,13 +1,13 @@
 import "./App.css";
 import { ArrowRight, ChevronDown } from "lucide-react";
-import { commands } from "./content/commands";
-import { questions } from "./content/home";
-import { SITE } from "./content/site";
-import { Guide } from "./Guide";
-import { Field } from "./Field";
-import { Footer } from "./components/footer/Footer";
-import { Header } from "./components/header/Header";
-import { Shell } from "./components/command-block/Shell";
+import { commands } from "../content/commands";
+import { questions } from "../content/home";
+import { SITE } from "../content/site";
+import { Guide } from "../Guide";
+import { Field } from "../Field";
+import { Footer } from "../components/footer/Footer";
+import { Header } from "../components/header/Header";
+import { Shell } from "../components/command-block/Shell";
 // Both HTML entries share this app; their data-page attribute selects the page.
 const install = document.documentElement.dataset.page === "install";
 export function App() {
