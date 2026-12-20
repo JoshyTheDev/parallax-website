@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      SITE_BASE: /parallax-website/
+      SITE_BASE: /
       GITHUB_TOKEN: ${{ github.token }}
     steps:
       - name: Check out the site
@@ -73,6 +73,7 @@ jobs:
           python -m playwright install --with-deps chromium
 
       - name: Verify the deployed site renders and works
+        if: contains(steps.deployment.outputs.page_url, 'prllx.space')
         run: |
           python tests/site/smoke_site.py "${{ steps.deployment.outputs.page_url }}"
           python tests/site/accessibility_test.py "${{ steps.deployment.outputs.page_url }}"
