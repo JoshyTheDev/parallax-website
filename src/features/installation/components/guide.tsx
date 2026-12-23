@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { MarkGithubIcon } from "@primer/octicons-react";
 import { ChevronDown } from "lucide-react";
 import { CANDIDATE } from "@/config/candidate";
@@ -14,10 +14,74 @@ const GUIDE_SECTIONS = [
   { id: "results", number: "04", label: "Reading results" },
 ] as const;
 
+// TODO: state the disk space needed, and give Windows PowerShell steps for pip
+// and Git. The project documents neither as of v0.1.1, so the guide leaves them
+// out rather than guess.
+const METHODS = [
+  {
+    id: "pipx",
+    use: "Recommended. Installs Parallax as a command in its own environment.",
+    install: c.installPipx,
+  },
+  {
+    id: "uv",
+    use: "Recommended if you already use uv. Gives the same result as pipx.",
+    install: c.installUv,
+  },
+  {
+    id: "pip",
+    use: "For managing the virtual environment yourself.",
+    install: c.installPip,
+  },
+  {
+    id: "Git",
+    use: "For reading, changing or testing the source code.",
+    install: c.installGit,
+  },
+] as const;
+
+type Method = (typeof METHODS)[number]["id"];
+
+// Why the parallax command may not be found after each kind of install. Git runs
+// the source scripts, so it has no command to look for.
+const TROUBLESHOOTING: Partial<
+  Record<Method, { cause: string; next: ReactNode }>
+> = {
+  pipx: {
+    cause: "The folder where pipx puts commands is not on your path.",
+    next: (
+      <>
+        Run <code>pipx ensurepath</code> and reopen your terminal.
+      </>
+    ),
+  },
+  uv: {
+    cause: "The folder where uv puts commands is not on your path.",
+    next: (
+      <>
+        Run <code>uv tool update-shell</code> and reopen your terminal.
+      </>
+    ),
+  },
+  pip: {
+    cause: "The virtual environment is not active in this terminal.",
+    next: (
+      <>
+        Run <code>. parallax-env/bin/activate</code> again, or{" "}
+        <code>parallax-env\Scripts\activate</code> in Windows Command Prompt.
+      </>
+    ),
+  },
+};
+
 export function Guide() {
-  const [method, set] = useState("pipx");
+  const [method, setMethod] = useState<Method>("pipx");
   const [activeSection, setActiveSection] = useState("setup");
+  // Only matters on small screens, where the index starts collapsed.
+  const [indexOpen, setIndexOpen] = useState(false);
   const source = method === "Git";
+  const { install } = METHODS.find(({ id }) => id === method)!;
+  const trouble = TROUBLESHOOTING[method];
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -52,50 +116,67 @@ export function Guide() {
           </a>{" "}
           and run the basic detection example.
         </p>
+        <p>
+          <strong>At the end you will have</strong> a working install, a passing
+          synthetic verification, and real results from the 2010 example.
+        </p>
         <nav className="guide-nav" aria-label="Installation sections">
-          {GUIDE_SECTIONS.map(({ id, number, label }) => (
-            <a
-              key={id}
-              href={`#${id}`}
-              aria-current={activeSection === id ? "location" : undefined}
-            >
-              <span className="guide-nav-number">{number}</span>
-              <span>{label}</span>
-            </a>
-          ))}
+          <button
+            type="button"
+            className="guide-nav-toggle"
+            aria-expanded={indexOpen}
+            aria-controls="guide-index"
+            onClick={() => setIndexOpen((open) => !open)}
+          >
+            On this page
+            <ChevronDown aria-hidden="true" />
+          </button>
+          <div className="guide-nav-links" id="guide-index">
+            {GUIDE_SECTIONS.map(({ id, number, label }) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                onClick={() => setIndexOpen(false)}
+                aria-current={activeSection === id ? "location" : undefined}
+              >
+                <span className="guide-nav-number">{number}</span>
+                <span>{label}</span>
+              </a>
+            ))}
+          </div>
         </nav>
       </aside>
       <div>
         <section id="setup">
           <h2>Installation</h2>
           <p>
-            Use Python 3.12 or 3.13 on Linux, macOS or Windows. Choose an
-            installation method below. You need internet access for setup. The
-            pip and Git commands use a POSIX shell. On Windows, pipx and uv work
-            without a separate activation step.
+            Use Python 3.12 or 3.13 on Linux, macOS or Windows. Choose pipx or
+            uv unless you have a reason to use another method. You need internet
+            access for setup. The pip and Git commands use a POSIX shell. On
+            Windows, pipx and uv work without a separate activation step.
           </p>
-          <div className="methods">
-            {["pipx", "uv", "pip", "Git"].map((m) => (
-              <button
-                key={m}
-                aria-pressed={method === m}
-                onClick={() => set(m)}
-              >
-                {m}
-              </button>
+          <fieldset className="methods">
+            <legend>Installation method</legend>
+            {METHODS.map(({ id, use }) => (
+              <label key={id}>
+                <input
+                  type="radio"
+                  name="method"
+                  checked={method === id}
+                  onChange={() => setMethod(id)}
+                  aria-labelledby={`method-${id}`}
+                  aria-describedby={`method-${id}-use`}
+                />
+                <span className="methods-name" id={`method-${id}`}>
+                  {id}
+                </span>
+                <span className="methods-use" id={`method-${id}-use`}>
+                  {use}
+                </span>
+              </label>
             ))}
-          </div>
-          <Shell
-            text={
-              source
-                ? c.installGit
-                : method === "uv"
-                  ? c.installUv
-                  : method === "pip"
-                    ? c.installPip
-                    : c.installPipx
-            }
-          />
+          </fieldset>
+          <Shell text={install} />
           {source && (
             <details className="git-download">
               <summary>
@@ -120,14 +201,26 @@ export function Guide() {
             </p>
           ) : (
             <>
-              <p>
-                {method === "pipx"
-                  ? "If the command is missing, run pipx ensurepath and reopen your terminal."
-                  : method === "pip"
-                    ? "Keep the virtual environment active. In Windows Command Prompt use py -3.12 -m venv parallax-env and activate with parallax-env\\Scripts\\activate."
-                    : "Run uv tool update-shell if Parallax is missing from your path."}
-              </p>
+              {method === "pip" && (
+                <p>
+                  Keep the virtual environment active. In Windows Command Prompt
+                  use <code>py -3.12 -m venv parallax-env</code> and activate
+                  with <code>parallax-env\Scripts\activate</code>.
+                </p>
+              )}
+              <p>Check that the command works.</p>
               <Shell text={c.checkVersion} />
+              {trouble && (
+                <div className="guide-note">
+                  <h3>Troubleshooting: the parallax command is not found</h3>
+                  <dl>
+                    <dt>Likely cause</dt>
+                    <dd>{trouble.cause}</dd>
+                    <dt>Next step</dt>
+                    <dd>{trouble.next}</dd>
+                  </dl>
+                </div>
+              )}
             </>
           )}
         </section>

@@ -70,7 +70,8 @@ export function Shell({ text }: { text: string }) {
           ))}
         </code>
       </pre>
-      <span role="status" className="sr-only">
+      {/* Always present, so that screen readers notice when its text changes. */}
+      <span role="status" aria-live="polite" className="sr-only">
         {status === "Copied"
           ? "Copied to clipboard."
           : status === "Selected"

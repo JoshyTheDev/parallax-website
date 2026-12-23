@@ -55,9 +55,11 @@ def check_navigation(browser: Browser, base: str) -> None:
         expect(page.locator('.guide-nav a[aria-current="location"]')).to_have_text(
             "02Synthetic test"
         )
-        page.locator(".methods").get_by_role("button", name="uv", exact=True).click()
+        method = page.get_by_role("group", name="Installation method")
+        expect(method.get_by_role("radio", name="pipx", exact=True)).to_be_checked()
+        method.get_by_role("radio", name="uv", exact=True).click()
         expect(page.locator(".shell code").first).to_contain_text("uv tool install")
-        page.locator(".methods").get_by_role("button", name="Git", exact=True).click()
+        method.get_by_role("radio", name="Git", exact=True).click()
         expect(page.locator(".shell code").first).to_contain_text("git clone")
         page.get_by_text("Download without Git").click()
         expect(page.locator(".guide details")).to_have_attribute("open", "")
@@ -123,7 +125,7 @@ def check_mobile_and_layout(browser: Browser, base: str) -> None:
                         page.keyboard.press("Escape")
                         expect(page.get_by_role("button", name="Open navigation menu")).to_be_focused()
                     if url.endswith("get-started.html"):
-                        page.locator(".methods").get_by_role("button", name="pip", exact=True).click()
+                        page.get_by_role("radio", name="pip", exact=True).click()
                         expect(page.locator(".shell code").first).to_contain_text("python3 -m venv")
                     else:
                         expect(page.locator(".narrative > section")).to_have_count(5)
@@ -341,18 +343,62 @@ def check_keyboard_access(browser: Browser, base: str) -> None:
             page.keyboard.press("Tab")
         assert page.evaluate("document.activeElement !== document.body")
         assert page.locator(":focus-visible").count() == 1
-        git = page.get_by_role("button", name="Git", exact=True)
-        git.focus()
-        page.keyboard.press("Space")
-        expect(git).to_have_attribute("aria-pressed", "true")
+        page.get_by_role("radio", name="pipx", exact=True).focus()
+        for name, command in (("uv", "uv tool install"), ("pip", "python -m pip install"), ("Git", "git clone")):
+            page.keyboard.press("ArrowDown")
+            expect(page.get_by_role("radio", name=name, exact=True)).to_be_focused()
+            expect(page.get_by_role("radio", name=name, exact=True)).to_be_checked()
+            expect(page.locator(".shell code").first).to_contain_text(command)
         git_details = page.locator(".git-download")
         git_details.locator("summary").focus()
         page.keyboard.press("Enter")
         expect(git_details).to_have_attribute("open", "")
-        uv = page.get_by_role("button", name="uv", exact=True)
-        uv.focus()
-        page.keyboard.press("Space")
-        expect(uv).to_have_attribute("aria-pressed", "true")
+
+
+def check_install_guide(browser: Browser, base: str) -> None:
+    with browser.new_context(reduced_motion="reduce", permissions=["clipboard-read", "clipboard-write"]) as ctx:
+        page = ctx.new_page()
+        page.set_viewport_size({"width": 1440, "height": 900})
+        page.goto(base + "get-started.html")
+        toggle = page.get_by_role("button", name="On this page")
+        links = page.locator(".guide-nav-links")
+        expect(page.locator(".guide aside")).to_contain_text("At the end you will have a working install")
+        expect(toggle).to_be_hidden()
+        expect(links).to_be_visible()
+        for method, command in (
+            ("pipx", "pipx ensurepath"),
+            ("uv", "uv tool update-shell"),
+            ("pip", ". parallax-env/bin/activate"),
+        ):
+            page.get_by_role("radio", name=method, exact=True).click()
+            expect(page.locator(".guide-note")).to_contain_text(command)
+        page.get_by_role("radio", name="Git", exact=True).click()
+        expect(page.locator(".guide-note")).to_have_count(0)
+
+        # Copying is announced once, by a live region that was already on the page.
+        block = page.locator("[data-slot=command-block]").first
+        region = block.get_by_role("status")
+        expect(region).to_have_attribute("aria-live", "polite")
+        expect(region).to_have_text("")
+        block.locator("[data-slot=copy-button]").click()
+        expect(region).to_have_text("Copied to clipboard.")
+        expect(page.locator(".toast")).to_be_visible()
+        expect(page.locator(".toast-viewport")).to_have_attribute("aria-hidden", "true")
+
+        # On small screens the index sits above the content, behind one control.
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.goto(base + "get-started.html")
+        expect(links).to_be_hidden()
+        assert page.locator(".guide aside").bounding_box()["y"] < page.locator("#setup").bounding_box()["y"]
+        toggle.focus()
+        page.keyboard.press("Enter")
+        expect(toggle).to_have_attribute("aria-expanded", "true")
+        links.get_by_text("Telescope data").click()
+        expect(links).to_be_hidden()
+        expect(page).to_have_url(base + "get-started.html#real-data")
+        page.wait_for_function(
+            "() => { const y = document.querySelector('#real-data').getBoundingClientRect().top; return y >= 0 && y < 200; }"
+        )
 
 
 def main(base: str) -> int:
@@ -452,6 +498,7 @@ def main(base: str) -> int:
             check_candidate_status,
             check_copy_fallback,
             check_keyboard_access,
+            check_install_guide,
         ):
             try:
                 check(browser, base)

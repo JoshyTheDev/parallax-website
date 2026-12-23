@@ -84,23 +84,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={notify}>
       {children}
-      <div
-        className="toast-viewport"
-        aria-live="polite"
-        aria-relevant="additions"
-      >
+      {/* Visual only. Whatever raises a toast announces it itself, as the copy
+          button does, so that screen readers do not hear it twice. */}
+      <div className="toast-viewport" aria-hidden="true">
         {toasts.map(({ id, message, count, exiting }) => (
           <div className={`toast${exiting ? " toast-exiting" : ""}`} key={id}>
             <Check aria-hidden="true" size={18} strokeWidth={2} />
             <span>{message}</span>
-            {count > 1 && (
-              <span
-                className="toast-count"
-                aria-label={`${count} repeated notifications`}
-              >
-                {count}
-              </span>
-            )}
+            {count > 1 && <span className="toast-count">{count}</span>}
           </div>
         ))}
       </div>

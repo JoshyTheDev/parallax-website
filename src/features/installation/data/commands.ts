@@ -2,10 +2,6 @@ import { SITE } from "@/config/site";
 
 // Commands shown on the site with a Copy button. Each string is copied exactly as written.
 export const commands = {
-  quickStart: `pipx install parallax-asteroids
-parallax run synthetic
-parallax verify synthetic`,
-
   installPipx: "pipx install parallax-asteroids",
   installUv: "uv tool install parallax-asteroids",
   installPip: `python3 -m venv parallax-env

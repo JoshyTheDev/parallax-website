@@ -42,6 +42,10 @@
   border: 0;
   border-bottom: 1px solid var(--line);
 }
+/* The page already allows for the header, so a second offset is not needed. */
+.guide section:target {
+  scroll-margin-top: 0;
+}
 /* The last section ends the page content, so the footer's border takes over. */
 .guide section:last-child {
   padding-bottom: 0;
@@ -50,10 +54,19 @@
 .guide h2 {
   font-size: 31px;
 }
+.guide aside strong {
+  color: var(--ink);
+  font-weight: 500;
+}
 .guide-nav {
+  margin-top: 20px;
+}
+.guide-nav-links {
   display: grid;
   gap: 4px;
-  margin-top: 20px;
+}
+.guide-nav-toggle {
+  display: none;
 }
 .guide-nav a {
   display: grid;
@@ -84,52 +97,77 @@
   align-items: center;
 }
 .methods {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(50px, 1fr));
-  width: fit-content;
-  background: var(--panel);
-  border-radius: 7px;
-  border: 1px solid var(--control-line);
-  padding: 6px;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+.methods legend {
+  padding: 0 0 10px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.methods label {
   position: relative;
+  display: grid;
+  grid-template-columns: 18px 4ch minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 8px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  cursor: pointer;
 }
-.methods::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  top: 6px;
-  bottom: 6px;
-  left: 6px;
-  width: calc((100% - 12px) / 4);
-  border-radius: 6px;
-  background: var(--active);
-  transform: translateX(0);
-  transition: transform 0.44s cubic-bezier(0.22, 0.68, 0, 1);
+.methods label:last-child {
+  border-bottom: 1px solid var(--line);
 }
-.methods:has(button:nth-child(2)[aria-pressed="true"])::before {
-  transform: translateX(100%);
+.methods label:hover,
+.methods label:has(:checked) {
+  background: var(--panel);
 }
-.methods:has(button:nth-child(3)[aria-pressed="true"])::before {
-  transform: translateX(200%);
+.methods input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  align-self: center;
+  accent-color: var(--accent);
+  cursor: pointer;
 }
-.methods:has(button:nth-child(4)[aria-pressed="true"])::before {
-  transform: translateX(300%);
+.methods-name {
+  font-weight: 500;
+}
+.methods-use {
+  color: var(--body);
 }
 .guide p {
   max-width: none;
 }
-.methods button {
-  position: relative;
-  z-index: 1;
-  justify-self: stretch;
-  min-height: 44px;
-  padding: 9px 14px;
-  border-radius: 10px;
-  font-size: 15px;
-  color: var(--ink);
+.guide p code,
+.guide-note code {
+  overflow-wrap: anywhere;
 }
-.methods button:hover {
-  color: var(--ink);
+.guide-note {
+  margin-top: 20px;
+  padding-left: 18px;
+  border-left: 2px solid var(--control-line);
+  font-size: 15px;
+}
+.guide-note h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+.guide-note dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 16px;
+  margin: 10px 0 0;
+}
+.guide-note dt {
+  color: var(--body);
+}
+.guide-note dd {
+  margin: 0;
 }
 .guide .git-download {
   margin-top: 20px;
@@ -177,6 +215,29 @@
     position: static;
     margin-top: 32px;
   }
+  .guide-nav-toggle {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--control-line);
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .guide-nav-toggle svg {
+    transition: transform 0.24s var(--ease);
+  }
+  .guide-nav-toggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  .guide-nav-links {
+    margin-top: 8px;
+  }
+  .guide-nav-toggle[aria-expanded="false"] + .guide-nav-links {
+    display: none;
+  }
 }
 @media (max-width: 670px) {
   .guide aside h1 {
@@ -186,7 +247,10 @@
   .guide section {
     padding: 28px 0;
   }
-  .methods button {
-    padding: 8px 12px;
+  .guide-note dl {
+    display: block;
+  }
+  .guide-note dd + dt {
+    margin-top: 10px;
   }
 }
