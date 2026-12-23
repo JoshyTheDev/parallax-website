@@ -107,8 +107,8 @@
   border-radius: 7px;
   background: var(--panel);
 }
-/* One fill slides to the selected option. Its border keeps the selection clear
-   where the fill alone is faint, and in forced-colours mode. */
+/* One fill slides to the selected option. Its border is only seen in
+   forced-colours mode, where the fill is not drawn. */
 .methods-options::before {
   content: "";
   position: absolute;
@@ -117,7 +117,7 @@
   left: 6px;
   box-sizing: border-box;
   width: calc((100% - 12px) / 4);
-  border: 1px solid var(--control-line);
+  border: 1px solid transparent;
   border-radius: 6px;
   background: var(--active);
   transition: transform 0.44s cubic-bezier(0.22, 0.68, 0, 1);
