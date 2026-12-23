@@ -1,5 +1,5 @@
 // Synthetic telescope images: four of each patch of sky, used in the hero, the
-// comparison, the search steps and the install guide. Nothing here is survey data. The seeds are
+// comparison and the search steps. Nothing here is survey data. The seeds are
 // fixed, so every visitor sees the same field and the annotations always line up.
 
 import { createRandom, type Random } from "./sky-random";
@@ -46,7 +46,7 @@ type FieldOptions = {
 
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
-export function createField(options: FieldOptions): SyntheticField {
+function createField(options: FieldOptions): SyntheticField {
   const { width, height, centre, step } = options;
   const random = createRandom(options.seed);
   const track = EXPOSURES.map((index) => ({

@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "python3 scripts/update_sitemap.py",
+    "prebuild": "python3 scripts/update_sitemap.py && python3 scripts/check_guide_claims.py",
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
