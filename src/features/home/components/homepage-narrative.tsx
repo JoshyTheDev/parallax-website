@@ -94,16 +94,13 @@ export function HomepageNarrative() {
       <section className="wrap next" aria-labelledby="next-title">
         <h2 id="next-title">Look through the images yourself</h2>
         <p className="next__intro">
-          A track that matches no known asteroid is kept as an unconfirmed
-          candidate for review. It does not count as a discovery.
+          A track that matches no known asteroid is an unconfirmed candidate,
+          not a discovery.
         </p>
         <ul>
           <li>
-            <a href={SITE.installPage}>
+            <a className="text-action" href={SITE.installPage}>
               Run the example
-              <span className="next__arrow" aria-hidden="true">
-                →
-              </span>
             </a>
             <p>
               A small Python program that downloads the 2010 images and finds
@@ -111,11 +108,11 @@ export function HomepageNarrative() {
             </p>
           </li>
           <li>
-            <a href={`${SITE.softwareRepoUrl}/blob/main/docs/validation.md`}>
+            <a
+              className="text-action"
+              href={`${SITE.softwareRepoUrl}/blob/main/docs/validation.md`}
+            >
               Check the results
-              <span className="next__arrow" aria-hidden="true">
-                →
-              </span>
             </a>
             <p>
               How Parallax has been tested, what was corrected, and what is
@@ -123,11 +120,11 @@ export function HomepageNarrative() {
             </p>
           </li>
           <li>
-            <a href={`${SITE.softwareRepoUrl}/discussions`}>
+            <a
+              className="text-action"
+              href={`${SITE.softwareRepoUrl}/discussions`}
+            >
               Join the discussion
-              <span className="next__arrow" aria-hidden="true">
-                →
-              </span>
             </a>
             <p>
               Questions, corrections and results from your own runs are welcome.

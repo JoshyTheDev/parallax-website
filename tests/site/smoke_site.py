@@ -420,6 +420,26 @@ def check_install_guide(browser: Browser, base: str) -> None:
         expect(page.locator(".toast-viewport")).to_have_attribute("aria-hidden", "true")
 
 
+def check_closing(browser: Browser, base: str) -> None:
+    """The closing links are underlined, keep their targets, and fit at 320px without scrolling."""
+    with browser.new_context(reduced_motion="reduce") as ctx:
+        page = ctx.new_page()
+        for width in (320, 1440):
+            page.set_viewport_size({"width": width, "height": 900})
+            page.goto(base)
+            links = page.locator(".next ul a")
+            expect(links).to_have_count(3)
+            for i in range(3):
+                decoration = links.nth(i).evaluate("el => getComputedStyle(el).textDecorationLine")
+                assert decoration == "underline", ("closing link is not underlined", i, decoration)
+            expect(links.nth(0)).to_have_attribute("href", "get-started.html")
+            expect(links.nth(1)).to_have_attribute("href", re.compile(r"/blob/main/docs/validation\.md$"))
+            expect(links.nth(2)).to_have_attribute("href", re.compile(r"/discussions$"))
+            assert "→" not in page.locator(".next").inner_text(), "closing section still has an arrow glyph"
+            scroll_width = page.evaluate("document.documentElement.scrollWidth")
+            assert scroll_width <= width, ("horizontal scroll in closing section", width, scroll_width)
+
+
 def main(base: str) -> int:
     base = base.rstrip("/") + "/"
     problems: list[str] = []
@@ -519,6 +539,7 @@ def main(base: str) -> int:
             check_copy_fallback,
             check_keyboard_access,
             check_install_guide,
+            check_closing,
         ):
             try:
                 check(browser, base)

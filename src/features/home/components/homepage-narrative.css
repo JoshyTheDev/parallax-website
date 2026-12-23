@@ -714,18 +714,22 @@
   margin-top: 20px;
 }
 
-/* Next: a plain index of places to go. */
+/* Next: a plain list of links, each with its description on the same line. */
 .next {
-  padding-bottom: clamp(64px, 6vw, 96px) !important;
   margin-top: var(--chapter);
 }
 
-.next__intro {
-  margin-top: 20px !important;
+/* The footer adds 48px of its own, so the gap below totals one chapter. */
+.narrative .next {
+  padding-bottom: calc(var(--chapter) - 48px);
+}
+
+.narrative .next__intro {
+  margin-top: 20px;
 }
 
 .next ul {
-  margin: 40px 0 0;
+  margin: 24px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -735,41 +739,39 @@
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--gap);
   align-items: baseline;
-  padding: 24px 0;
-  border-top: 1px solid var(--line);
+  padding: 16px 0;
 }
 
-.next li a {
-  display: inline-block;
-  grid-column: 1 / 7;
+/* The last row ends with its text, so the gap above the footer matches the gap above the heading. */
+.next li:last-child {
+  padding-bottom: 0;
+}
+
+.next li + li {
+  border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+}
+
+/* The 44px touch area comes from padding, so the link adds no height to its row. */
+.next .text-action {
+  grid-column: 1 / 4;
   justify-self: start;
-  color: var(--accent);
-  font-size: clamp(24px, 2.1vw, 30px);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 6px;
-  transition: text-decoration-color 0.2s var(--ease);
+  margin-block: -8px;
+  padding-block: 8px;
+  font-size: inherit;
+  text-decoration-color: var(--accent);
+  transition:
+    color 0.2s var(--ease),
+    text-decoration-color 0.2s var(--ease);
 }
 
-.next li a:hover {
+.next .text-action:hover {
+  color: var(--ink);
   text-decoration-color: currentColor;
 }
 
-.next__arrow {
-  display: inline-block;
-  margin-left: 0.15em;
-  transition: transform 0.2s var(--ease);
-}
-
-.next li a:is(:hover, :focus-visible) .next__arrow {
-  transform: translateX(5px);
-}
-
 .next li p {
-  grid-column: 7 / -1;
+  grid-column: 4 / -1;
+  max-width: none;
 }
 
 @media (max-width: 1180px) {
@@ -871,6 +873,19 @@
     height: 220px;
     margin-top: 16px;
   }
+
+  .next li {
+    display: block;
+    padding: 8px 0 16px;
+  }
+
+  .next .text-action {
+    margin-block: 0;
+  }
+
+  .next li p {
+    max-width: 54ch;
+  }
 }
 
 @media (max-width: 670px) {
@@ -917,14 +932,6 @@
 
   .field-plot .field-plot__name {
     font-size: 17px;
-  }
-
-  .next li {
-    display: block;
-  }
-
-  .next li p {
-    margin-top: 8px;
   }
 }
 
