@@ -40,7 +40,7 @@ function drawField(
   }
   const { x, y } = track[exposure];
   // The moving point is a little brighter than any star around it.
-  drawPoint(ctx, x, y, 1, light ? 1 : 1.4, light, WHITE);
+  drawPoint(ctx, x, y, 1, 1, light, WHITE);
   if (marked) {
     ctx.strokeStyle = `rgba(${starInk(light, WHITE)}, 0.5)`;
     ctx.lineWidth = 1;

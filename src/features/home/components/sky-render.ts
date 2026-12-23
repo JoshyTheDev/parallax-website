@@ -70,7 +70,7 @@ type Palette = {
   // Soft halo around bright stars: its strength and radius in CSS pixels.
   haloAlpha: number;
   haloRadius: number;
-  // Lowest core opacity, so faint stars stay visible on the pale sky.
+  // Lowest core opacity, so faint stars stay visible against the sky.
   coreFloor: number;
   // Multiplies star radius.
   sizeScale: number;
@@ -93,8 +93,8 @@ const NIGHT: Palette = {
   meteorScale: 1,
   haloAlpha: 0.22,
   haloRadius: 5,
-  coreFloor: 0.1,
-  sizeScale: 1,
+  coreFloor: 0.3,
+  sizeScale: 1.35,
   haloBrightness: Infinity,
 };
 
@@ -185,7 +185,11 @@ function drawStar(
     ctx.arc(x, y, radius, 0, TAU);
     ctx.fill();
   }
-  ctx.globalAlpha = (palette.coreFloor + 0.62 * brightness) * alpha;
+  // Canvas ignores an opacity above 1, which a bright star can reach as it twinkles.
+  ctx.globalAlpha = Math.min(
+    1,
+    (palette.coreFloor + 0.62 * brightness) * alpha,
+  );
   ctx.fillStyle = `rgb(${ink})`;
   ctx.beginPath();
   ctx.arc(

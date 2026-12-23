@@ -181,9 +181,10 @@
 }
 .hero-frame figcaption {
   margin-top: 8px;
-  color: color-mix(in srgb, var(--hero-ink) 68%, transparent);
-  font-size: 13px;
+  color: var(--hero-muted);
+  font-size: 15px;
   line-height: 1.5;
+  text-wrap: balance;
 }
 .hero-btn--primary {
   background: var(--hero-primary);
@@ -263,6 +264,11 @@
   }
   .hero-frame__image {
     height: 116px;
+  }
+  /* A little wider than the preview, so the caption fits on one line. */
+  .hero-frame figcaption {
+    margin-inline: -8px;
+    font-size: 13.5px;
   }
   .hero-grid {
     padding: 40px 0 calc(var(--hero-fade) * 0.5 + 64px);
