@@ -131,6 +131,9 @@ const wrap = (value: number, period: number) =>
 const TEXT_MARGIN = 28;
 const TEXT_FALLOFF = 70;
 
+// How bright a star inside the text block is, relative to open sky.
+export const TEXT_DIM = 0.45;
+
 // Distance from a point to a rectangle, zero inside it.
 function distanceToRect(x: number, y: number, r: Rect) {
   const dx = Math.max(r.x - x, 0, x - (r.x + r.w));
@@ -138,7 +141,7 @@ function distanceToRect(x: number, y: number, r: Rect) {
   return Math.hypot(dx, dy);
 }
 
-// 0.45 for stars inside the text block, rising to 1 away from it.
+// TEXT_DIM for stars inside the text block, rising to 1 away from it.
 function textSafetyAt(x: number, y: number, copy: Rect) {
   const outside = distanceToRect(x, y, {
     x: copy.x - TEXT_MARGIN,
@@ -146,7 +149,7 @@ function textSafetyAt(x: number, y: number, copy: Rect) {
     w: copy.w + 2 * TEXT_MARGIN,
     h: copy.h + 2 * TEXT_MARGIN,
   });
-  return 0.45 + 0.55 * smoothstep(0, TEXT_FALLOFF, outside);
+  return TEXT_DIM + (1 - TEXT_DIM) * smoothstep(0, TEXT_FALLOFF, outside);
 }
 
 // One star. Radius and brightness rise together, so faint stars stay small and
@@ -193,6 +196,25 @@ function drawStar(
     TAU,
   );
   ctx.fill();
+}
+
+// The theme's star colour for a temperature, as "r, g, b".
+export const starInk = (light: boolean, tint: number) =>
+  (light ? DAY : NIGHT).tints[tint];
+
+// One steady star with no halo, drawn the same way as the sky's own stars.
+export function drawPoint(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  brightness: number,
+  size: number,
+  light: boolean,
+  tint: number,
+) {
+  const palette = light ? DAY : NIGHT;
+  drawStar(ctx, x, y, brightness, size, palette, tint, false, 1);
+  ctx.globalAlpha = 1;
 }
 
 export function createLayer(sky: SkyScene, layout: Layout, dpr: number): Layer {

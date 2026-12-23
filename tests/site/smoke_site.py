@@ -237,13 +237,46 @@ def check_hero(browser: Browser, base: str) -> None:
         for width, height in ((1440, 900), (1366, 768), (390, 844)):
             page.set_viewport_size({"width": width, "height": height})
             page.goto(base)
-            box = page.locator(".hero-frame").bounding_box()
+            frame = page.locator(".hero-frame")
+            expect(frame.locator("canvas")).to_be_visible()
+            expect(frame.locator("figcaption")).to_be_visible()
+            box = frame.bounding_box()
             assert box["y"] + box["height"] <= height, ("hero preview is below the fold", width, height, box)
         hero = page.locator(".hero-photo")
         expect(hero.get_by_role("link", name="Install", exact=True)).to_have_attribute("href", "get-started.html")
         hero.get_by_role("link", name="Look at the images").click()
         expect(page).to_have_url(re.compile("#images$"))
         expect(page.locator("#images h2")).to_be_in_viewport()
+
+
+def check_hero_motion(browser: Browser, base: str) -> None:
+    """The point moves, pause holds it, and reduced motion gives one marked still frame."""
+    pixels = "canvas => canvas.toDataURL()"
+    with browser.new_context(viewport={"width": 1440, "height": 900}) as ctx:
+        page = ctx.new_page()
+        page.goto(base)
+        point = page.locator(".hero-frame canvas")
+        expect(point).to_have_attribute("data-marked", "true")
+        first = point.evaluate(pixels)
+        page.wait_for_timeout(1500)
+        assert point.evaluate(pixels) != first, "the hero point did not move"
+        expect(point).to_have_attribute("data-marked", "false", timeout=8000)
+        page.get_by_role("button", name="Pause animation").click()
+        held = point.evaluate(pixels)
+        page.wait_for_timeout(2500)
+        assert point.evaluate(pixels) == held, "the hero point moved while paused"
+        page.get_by_role("button", name="Play animation").click()
+        page.wait_for_timeout(1500)
+        assert point.evaluate(pixels) != held, "the hero point did not resume"
+    with browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce") as ctx:
+        page = ctx.new_page()
+        page.goto(base)
+        point = page.locator(".hero-frame canvas")
+        expect(point).to_have_attribute("data-marked", "true")
+        still = point.evaluate(pixels)
+        page.wait_for_timeout(2500)
+        assert point.evaluate(pixels) == still, "the hero point moved with reduced motion"
+        expect(point).to_have_attribute("data-marked", "true")
 
 
 def check_evidence_link(browser: Browser, base: str) -> None:
@@ -480,6 +513,7 @@ def main(base: str) -> int:
             check_motion_preferences,
             check_image_comparison,
             check_hero,
+            check_hero_motion,
             check_evidence_link,
             check_candidate_status,
             check_copy_fallback,
