@@ -19,85 +19,180 @@
   background: var(--glass-tint);
   backdrop-filter: none;
 }
+/* The page has two shapes. The opening spans the full width. Below it, a narrow
+   index sits beside the sections. */
 .guide {
-  display: grid;
-  grid-template-columns: 30% minmax(0, 1fr);
-  gap: 7%;
-  align-items: start;
+  --guide-gap: clamp(28px, 4vw, 64px);
+  --guide-index: 190px;
+
+  padding-block: 72px;
 }
-.guide aside {
-  position: sticky;
-  top: 143px;
-  margin-top: 46px;
-}
-.guide aside h1 {
-  font-size: 36px;
-}
-.guide aside > p {
-  margin-top: 12px;
-  font-size: 15px;
+.guide :is(section, h1, h2, h3, p) {
+  margin: 0;
 }
 .guide section {
-  padding: 46px 0;
+  padding: 0;
   border: 0;
-  border-bottom: 1px solid var(--line);
 }
 /* The page already allows for the header, so a second offset is not needed. */
-.guide section:target {
+.guide :target {
   scroll-margin-top: 0;
 }
-/* The last section ends the page content, so the footer's border takes over. */
-.guide section:last-child {
-  padding-bottom: 0;
-  border-bottom: 0;
+.guide p {
+  max-width: 62ch;
 }
-.guide h2 {
-  font-size: 31px;
+.guide p + p {
+  margin-top: 16px;
 }
-.guide aside strong {
+.guide h3 {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.guide h3 + p {
+  margin-top: 8px;
+}
+.guide strong {
   color: var(--ink);
   font-weight: 500;
 }
+.guide :is(p, dd) a {
+  display: inline;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.guide :is(p, dd) a:hover {
+  color: var(--ink);
+}
+.guide :is(p, dd) code {
+  color: var(--ink);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+
+.guide-opening {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--guide-gap);
+  align-items: start;
+}
+.guide-opening h1 {
+  max-width: 11ch;
+}
+
+/* The stages, joined by a line that runs across, or down on small screens. */
+.stages {
+  margin-top: 72px;
+}
+.stages ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stages li {
+  position: relative;
+  padding-right: 20px;
+}
+.stages a {
+  display: flex;
+  min-height: 44px;
+  padding-top: 12px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--control-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.stages a:hover {
+  text-decoration-color: currentColor;
+}
+.stages li > span {
+  color: var(--body);
+  font-size: 15px;
+}
+.stages svg {
+  fill: none;
+  stroke: var(--control-line);
+  stroke-width: 1.5;
+}
+.stages circle {
+  stroke: var(--accent);
+}
+.stages__across {
+  display: block;
+  width: calc(100% + 20px);
+  height: 16px;
+}
+.stages__down {
+  display: none;
+}
+
+.guide-body {
+  display: grid;
+  grid-template-columns: var(--guide-index) minmax(0, 1fr);
+  gap: var(--guide-gap);
+  align-items: start;
+  margin-top: 112px;
+}
+.guide-body section + section {
+  margin-top: 120px;
+}
+.guide-body h2 {
+  margin-bottom: 20px;
+  font-size: clamp(28px, 2.6vw, 36px);
+}
 .guide-nav {
-  margin-top: 20px;
+  position: sticky;
+  top: calc(var(--header-h) + 16px);
 }
 .guide-nav-links {
   display: grid;
-  gap: 4px;
 }
 .guide-nav-toggle {
   display: none;
 }
-.guide-nav a {
-  display: grid;
-  grid-template-columns: 2ch minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
+.guide-nav-links a {
   min-height: 44px;
-  padding: 8px;
-  border-radius: 6px;
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
   color: var(--body);
   font-size: 15px;
 }
-.guide-nav-number {
-  font-variant-numeric: tabular-nums;
+.guide-nav-links a:hover {
+  color: var(--ink);
 }
-.guide-nav a[aria-current="location"] {
+.guide-nav-links a[aria-current="location"] {
+  border-left-color: var(--accent);
   color: var(--accent);
   font-weight: 500;
 }
-.guide p a,
-.guide section a {
-  color: var(--accent);
-  text-decoration: underline;
+
+/* A short explanation beside the command it explains. */
+.guide-step {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--guide-gap);
+  align-items: start;
 }
-.guide-release-link,
-.guide-source-link {
-  gap: 7px;
-  align-items: center;
+.guide-step .shell {
+  margin-top: 0;
+}
+* + .guide-step {
+  margin-top: 48px;
+}
+h2 + .guide-step {
+  margin-top: 0;
+}
+/* The source commands are long, so they take the full width. */
+.guide[data-source="true"] .guide-step {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
 }
 .methods {
-  margin: 0 0 16px;
+  margin: 36px 0 16px;
   padding: 0;
   border: 0;
 }
@@ -139,23 +234,17 @@
 .methods-use {
   color: var(--body);
 }
-.guide p {
-  max-width: none;
-}
-.guide p code,
-.guide-note code {
-  overflow-wrap: anywhere;
+.guide .shell + p {
+  margin-top: 20px;
 }
 .guide-note {
-  margin-top: 20px;
+  margin-top: 40px;
   padding-left: 18px;
   border-left: 2px solid var(--control-line);
   font-size: 15px;
 }
 .guide-note h3 {
-  margin: 0;
   font-size: 16px;
-  font-weight: 500;
 }
 .guide-note dl {
   display: grid;
@@ -169,51 +258,123 @@
 .guide-note dd {
   margin: 0;
 }
-.guide .git-download {
-  margin-top: 20px;
+.git-download {
+  margin-top: 12px;
 }
-.guide .git-download summary {
-  min-height: 44px;
-  padding: 6px 0;
-  color: color-mix(in srgb, var(--ink) 65%, var(--body));
-  cursor: pointer;
-  gap: 16px;
-}
-.git-download-title {
-  display: flex;
-  align-items: flex-start;
-  line-height: 1.35;
-}
-.git-download-title > span {
+.git-download summary {
+  color: var(--body);
   font-size: 15px;
   font-weight: 500;
 }
-.git-download summary > svg {
-  flex: 0 0 auto;
+.git-download p {
+  font-size: 15px;
+}
+.git-download + p {
+  margin-top: 20px;
+}
+
+.two-images {
+  margin: 36px 0 48px;
+}
+.two-images__sky {
+  position: relative;
+  height: 300px;
+  overflow: hidden;
+}
+.two-images__sky svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.75;
+}
+.two-images__controls,
+.two-images fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 24px;
+}
+.two-images__controls {
+  justify-content: space-between;
+  margin-top: 8px;
+}
+.two-images fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.two-images legend {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.two-images label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.two-images input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.two-images figcaption {
+  max-width: 62ch;
+  margin-top: 8px;
   color: var(--body);
-  transition: transform 0.24s var(--ease);
+  font-size: 15px;
 }
-.git-download[open] summary > svg {
-  transform: rotate(180deg);
+
+.guide-tracklets {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 62ch);
+  gap: 16px 24px;
+  margin: 28px 0;
 }
-.git-download-content {
-  padding: 0 0 12px;
+.guide-tracklets dt {
+  font-weight: 500;
 }
-.git-download-content p {
-  margin: 0 0 12px;
-  font-size: 14px;
+.guide-tracklets dd {
+  margin: 0;
+  color: var(--body);
 }
-.git-download-content .shell {
-  margin-top: 0;
+
+@media (max-width: 1050px) {
+  .guide-step {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
 }
 @media (max-width: 820px) {
   .guide {
-    grid-template-columns: 100%;
-    gap: 28px;
+    padding-top: 40px;
   }
-  .guide aside {
+  .guide-opening,
+  .guide-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guide-opening h1 {
+    max-width: 14ch;
+  }
+  .stages {
+    margin-top: 48px;
+  }
+  .guide-body {
+    gap: 48px;
+    margin-top: 48px;
+  }
+  .guide-body section + section {
+    margin-top: 80px;
+  }
+  .guide-nav {
     position: static;
-    margin-top: 32px;
   }
   .guide-nav-toggle {
     display: flex;
@@ -233,19 +394,40 @@
     transform: rotate(180deg);
   }
   .guide-nav-links {
-    margin-top: 8px;
+    margin-top: 12px;
   }
   .guide-nav-toggle[aria-expanded="false"] + .guide-nav-links {
     display: none;
   }
 }
 @media (max-width: 670px) {
-  .guide aside h1 {
+  .guide-opening h1 {
     width: auto;
-    margin: 0;
   }
-  .guide section {
-    padding: 28px 0;
+  .stages ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stages li {
+    padding: 0 0 20px 32px;
+  }
+  .stages a {
+    padding-top: 0;
+    align-items: flex-start;
+    min-height: 28px;
+  }
+  .stages__across {
+    display: none;
+  }
+  .stages__down {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 16px;
+    height: 100%;
+  }
+  .two-images__sky {
+    height: 260px;
   }
   .guide-note dl {
     display: block;

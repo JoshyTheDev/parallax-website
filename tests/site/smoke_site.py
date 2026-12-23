@@ -47,13 +47,13 @@ def check_navigation(browser: Browser, base: str) -> None:
         expect(page.locator('header nav:not(.mobile-nav) a[aria-current="page"]')).to_have_text("Install")
         expect(page.locator(".guide")).to_be_visible()
         expect(page.locator('.guide-nav a[aria-current="location"]')).to_have_text(
-            "01Installation"
+            "Install"
         )
         expect(page.locator("html")).to_have_attribute("data-theme", "light")
-        page.locator(".guide-nav").get_by_text("Synthetic test").click()
+        page.locator(".guide-nav").get_by_text("Check that it works").click()
         expect(page).to_have_url(base + "get-started.html#synthetic")
         expect(page.locator('.guide-nav a[aria-current="location"]')).to_have_text(
-            "02Synthetic test"
+            "Check that it works"
         )
         method = page.get_by_role("group", name="Installation method")
         expect(method.get_by_role("radio", name="pipx", exact=True)).to_be_checked()
@@ -61,7 +61,7 @@ def check_navigation(browser: Browser, base: str) -> None:
         expect(page.locator(".shell code").first).to_contain_text("uv tool install")
         method.get_by_role("radio", name="Git", exact=True).click()
         expect(page.locator(".shell code").first).to_contain_text("git clone")
-        page.get_by_text("Download without Git").click()
+        page.get_by_text("Or download without Git").click()
         expect(page.locator(".guide details")).to_have_attribute("open", "")
         page.locator(".desktop-theme[aria-label='Use dark theme']").click()
         expect(page.locator("html")).to_have_attribute("data-theme", "dark")
@@ -282,7 +282,8 @@ def check_candidate_status(browser: Browser, base: str) -> None:
             (".data-page", "the gold track matches asteroid 764647, but the match is unconfirmed."),
         ],
         "get-started.html": [
-            ("#results", "look for asteroid 764647, an unconfirmed candidate, and a second track"),
+            ("#results", "This track matches asteroid 764647, an unconfirmed candidate."),
+            ("#results", "This track is unidentified and also unconfirmed."),
         ],
     }
     with browser.new_context(reduced_motion="reduce") as ctx:
@@ -362,7 +363,7 @@ def check_install_guide(browser: Browser, base: str) -> None:
         page.goto(base + "get-started.html")
         toggle = page.get_by_role("button", name="On this page")
         links = page.locator(".guide-nav-links")
-        expect(page.locator(".guide aside")).to_contain_text("At the end you will have a working install")
+        expect(page.locator(".guide-opening")).to_contain_text("At the end you will have a working install")
         expect(toggle).to_be_hidden()
         expect(links).to_be_visible()
         for method, command in (
@@ -374,6 +375,32 @@ def check_install_guide(browser: Browser, base: str) -> None:
             expect(page.locator(".guide-note")).to_contain_text(command)
         page.get_by_role("radio", name="Git", exact=True).click()
         expect(page.locator(".guide-note")).to_have_count(0)
+
+        # The index follows the reader down the page and back to the top.
+        current = page.locator('.guide-nav a[aria-current="location"]')
+        for section, label in (
+            ("synthetic", "Check that it works"),
+            ("real-data", "Search real images"),
+            ("results", "Read the results"),
+        ):
+            page.evaluate("id => document.getElementById(id).scrollIntoView()", section)
+            expect(current).to_have_text(label)
+        page.evaluate("scrollTo(0, 0)")
+        expect(current).to_have_text("Install")
+
+        # Every stage in the diagram leads somewhere, whichever method is chosen.
+        for method in ("Git", "pipx"):
+            page.get_by_role("radio", name=method, exact=True).click()
+            for link in page.locator(".stages a").all():
+                assert page.locator(link.get_attribute("href")).count() == 1, (method, link.get_attribute("href"))
+
+        # The two images change only when asked, and work from the keyboard.
+        images = page.locator(".two-images")
+        images.get_by_role("radio", name="First image").focus()
+        page.keyboard.press("ArrowRight")
+        expect(images.get_by_role("radio", name="Second image")).to_be_checked()
+        images.get_by_role("checkbox", name="Circle the moving point").press("Space")
+        expect(images.get_by_role("img", name="up and to the right of where it was")).to_be_visible()
 
         # Copying is announced once, by a live region that was already on the page.
         block = page.locator("[data-slot=command-block]").first
@@ -389,11 +416,11 @@ def check_install_guide(browser: Browser, base: str) -> None:
         page.set_viewport_size({"width": 390, "height": 844})
         page.goto(base + "get-started.html")
         expect(links).to_be_hidden()
-        assert page.locator(".guide aside").bounding_box()["y"] < page.locator("#setup").bounding_box()["y"]
+        assert page.locator(".guide-nav").bounding_box()["y"] < page.locator("#setup").bounding_box()["y"]
         toggle.focus()
         page.keyboard.press("Enter")
         expect(toggle).to_have_attribute("aria-expanded", "true")
-        links.get_by_text("Telescope data").click()
+        links.get_by_text("Search real images").click()
         expect(links).to_be_hidden()
         expect(page).to_have_url(base + "get-started.html#real-data")
         page.wait_for_function(
