@@ -236,6 +236,22 @@ def check_image_comparison(browser: Browser, base: str) -> None:
         expect(page.locator(".comparison").get_by_role("button", name="Play")).to_be_visible()
 
 
+def check_hero(browser: Browser, base: str) -> None:
+    """The idea is visible before scrolling, and looking comes before installing."""
+    with browser.new_context(reduced_motion="reduce") as ctx:
+        page = ctx.new_page()
+        for width, height in ((1440, 900), (1366, 768), (390, 844)):
+            page.set_viewport_size({"width": width, "height": height})
+            page.goto(base)
+            box = page.locator(".hero-frame").bounding_box()
+            assert box["y"] + box["height"] <= height, ("hero preview is below the fold", width, height, box)
+        hero = page.locator(".hero-photo")
+        expect(hero.get_by_role("link", name="Install", exact=True)).to_have_attribute("href", "get-started.html")
+        hero.get_by_role("link", name="Look at the images").click()
+        expect(page).to_have_url(re.compile("#images$"))
+        expect(page.locator("#images h2")).to_be_in_viewport()
+
+
 def check_evidence_link(browser: Browser, base: str) -> None:
     in_view = "() => Math.abs(document.querySelector('#evidence').getBoundingClientRect().top) < 200"
     with browser.new_context(viewport={"width": 1440, "height": 900}) as ctx:
@@ -431,6 +447,7 @@ def main(base: str) -> int:
             check_mobile_and_layout,
             check_motion_preferences,
             check_image_comparison,
+            check_hero,
             check_evidence_link,
             check_candidate_status,
             check_copy_fallback,
