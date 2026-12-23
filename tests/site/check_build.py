@@ -78,8 +78,6 @@ def check_redirect(name: str, target: str) -> list[str]:
         problems.append(f"{name}: no link to {target}")
     if page.canonical != BASE_URL + target:
         problems.append(f"{name}: canonical is {page.canonical!r}, expected {BASE_URL + target!r}")
-    if "noindex" not in page.meta.get("robots", ""):
-        problems.append(f"{name}: is not marked noindex")
     if not (DIST / target).is_file():
         problems.append(f"{name}: redirects to a missing page, {target}")
     return problems

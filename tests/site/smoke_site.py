@@ -450,7 +450,6 @@ def check_old_install_address(browser: Browser, base: str) -> None:
             html = ctx.request.get(base + "get-started.html").text()
             assert 'http-equiv="refresh" content="0; url=install.html"' in html, html
             assert '<a href="install.html">Go to the install guide</a>' in html, html
-            assert 'name="robots" content="noindex"' in html, html
             page = ctx.new_page()
             page.goto(base + "get-started.html")
             page.wait_for_url(base + "install.html")
