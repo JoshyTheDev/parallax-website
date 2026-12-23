@@ -1,5 +1,4 @@
 [data-theme="dark"] main:has(.guide) {
-  --paper: #0b0b0a;
   --ink: #f0e8d6;
   --body: #d4cdbd;
   --line: #302d27;
@@ -7,17 +6,12 @@
   --panel: #181713;
   --active: #2c2a24;
   --accent: #e3b873;
-  background: var(--paper);
   color: var(--ink);
 }
 [data-theme="dark"] header:has(+ main .guide) {
   --ink: #f0e8d6;
   --body: #d4cdbd;
   --line: #302d27;
-  --glass-tint: #0b0b0a;
-  --glass-edge: #302d27;
-  background: var(--glass-tint);
-  backdrop-filter: none;
 }
 /* Every row has the same two columns: what a step is for, then how to do it.
    A rule across both columns separates one row from the next. */

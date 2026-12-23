@@ -1,22 +1,10 @@
 /* Footer: a brand block and navigation share the top row, a divider separates
    them from the notes, and licence links and "Back to top" sit on one bottom
    row. Width comes from .wrap, so it lines up with the navigation bar. */
+/* The footer has no colour, border or outer gap of its own, so on every page the
+   page colour runs straight into it. */
 .site-footer {
   color: var(--ink);
-  /* A full-width band, set apart from the page content by a border and a faint
-     tint of the page colour. The space above it belongs to the footer. */
-  margin-top: clamp(64px, 9vw, 104px);
-  border-top: 1px solid var(--line);
-  /* A neutral charcoal lift on the page colour. It is about half as strong as the
-     earlier warm tint, so the footer stays identifiable without looking brown. */
-  background: color-mix(in srgb, #808080 3%, var(--paper));
-}
-/* On the home page the footer continues the sky's fade: no divider, no tint and
-   no gap, so the page colour runs straight from the hero into the footer. */
-html[data-page="home"] .site-footer {
-  margin-top: 0;
-  border-top: 0;
-  background: transparent;
 }
 .footer-main {
   display: flex;
@@ -118,9 +106,6 @@ html[data-page="home"] .site-footer {
   }
 }
 @media (max-width: 670px) {
-  .site-footer {
-    margin-top: 0;
-  }
   .footer-main {
     gap: 20px;
     padding: 32px 0 22px;
