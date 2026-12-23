@@ -10,17 +10,18 @@
     <title>Page not found · Parallax</title>
     <meta name="description" content="This Parallax page could not be found." />
     <style>
+      /* Background before the stylesheet loads, so a page does not flash white.  */
       html {
-        background: #101111;
+        background: #10100e;
         color-scheme: dark;
       }
       html[data-theme="light"] {
-        background: #fafaf8;
+        background: #f6f2e8;
         color-scheme: light;
       }
     </style>
     <script>
-      // Reuse the saved site theme; the 404 page defaults to dark.
+      // Apply the saved or system theme before the page paints.
       (function () {
         var saved = null;
         try {
@@ -35,9 +36,9 @@
       type="image/svg+xml"
     />
     <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
-    <script type="module" src="/src/app/main.tsx"></script>
   </head>
   <body>
     <div id="root"></div>
+    <script type="module" src="/src/app/main.tsx"></script>
   </body>
 </html>
