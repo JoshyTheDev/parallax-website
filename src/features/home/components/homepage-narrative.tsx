@@ -1,3 +1,4 @@
+import { CANDIDATE } from "@/config/candidate";
 import { SITE } from "@/config/site";
 import { ArchivePath } from "./archive-path";
 import { FieldPlot } from "./field-plot";
@@ -64,13 +65,11 @@ export function HomepageNarrative() {
         <FieldPlot />
         <div className="result__copy">
           <h2 id="result-title">A faint track from September 2010</h2>
-          <p className="result__status">
-            Unconfirmed candidate. Not yet reviewed by the Minor Planet Center.
-          </p>
+          <p className="result__status">{CANDIDATE.status}</p>
           <p>
             Parallax’s public example found the track marked in gold without
-            being told where to look. It matches the predicted position of
-            asteroid 764647, whose earliest public observation came about two
+            being told where to look. It matches the predicted position of{" "}
+            {CANDIDATE.name}, whose earliest public observation came about two
             and a half years later.
           </p>
           <p>
@@ -79,8 +78,8 @@ export function HomepageNarrative() {
             times corrected, may be the earliest known observations of it.
           </p>
           <p>
-            The match is unconfirmed. It still needs independent review and has
-            not been submitted to the Minor Planet Center, which collects
+            The {CANDIDATE.matchStatus}. It still needs independent review and
+            has not been submitted to the Minor Planet Center, which collects
             asteroid observations from around the world.
           </p>
           <a

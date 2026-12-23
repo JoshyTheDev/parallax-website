@@ -248,7 +248,35 @@ def check_evidence_link(browser: Browser, base: str) -> None:
         page = ctx.new_page()
         page.goto(base)
         expect(page.locator(".hero-headline-sizer").first).to_be_visible()
-        expect(page.locator(".result__status")).to_contain_text("Unconfirmed candidate.")
+
+
+def check_candidate_status(browser: Browser, base: str) -> None:
+    """Asteroid 764647 is described as unconfirmed wherever the pages mention it."""
+    rendered = {
+        "": [
+            (".result__status", "Unconfirmed candidate. Not yet reviewed by the Minor Planet Center."),
+            (".result__copy", "It matches the predicted position of asteroid 764647, whose earliest"),
+            (".result__copy", "The match is unconfirmed. It still needs independent review"),
+            (".field-plot__name", "Asteroid 764647"),
+            (".field-plot__status", "Unconfirmed"),
+        ],
+        "data.html": [
+            (".data-page", "the gold track matches asteroid 764647, but the match is unconfirmed."),
+        ],
+        "get-started.html": [
+            ("#results", "look for asteroid 764647, an unconfirmed candidate, and a second track"),
+        ],
+    }
+    with browser.new_context(reduced_motion="reduce") as ctx:
+        page = ctx.new_page()
+        for path, statements in rendered.items():
+            page.goto(base + path)
+            for selector, text in statements:
+                expect(page.locator(selector)).to_contain_text(text)
+        page.goto(base)
+        expect(page.locator(".field-plot svg")).to_have_attribute(
+            "aria-label", re.compile("match asteroid 764647, an unconfirmed candidate, and")
+        )
 
 
 def check_copy_fallback(browser: Browser, base: str) -> None:
@@ -404,6 +432,7 @@ def main(base: str) -> int:
             check_motion_preferences,
             check_image_comparison,
             check_evidence_link,
+            check_candidate_status,
             check_copy_fallback,
             check_keyboard_access,
         ):

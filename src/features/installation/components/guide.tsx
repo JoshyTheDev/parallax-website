@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { MarkGithubIcon } from "@primer/octicons-react";
 import { ChevronDown } from "lucide-react";
+import { CANDIDATE } from "@/config/candidate";
 import { SITE } from "@/config/site";
 import { Shell } from "@/components/command-block/shell";
 import { commands as c } from "../data/commands";
@@ -162,9 +163,10 @@ export function Guide() {
             <code>
               {source ? "outputs/ps1_764647" : "parallax-output/real"}
             </code>
-            . In <code>tracklets.csv</code>, look for a recovery of asteroid
-            764647 and a second, unconfirmed candidate. The individual positions
-            are in <code>tracklet_members.csv</code>.
+            . In <code>tracklets.csv</code>, look for {CANDIDATE.name},{" "}
+            {CANDIDATE.description}, and a second track that is unidentified and
+            also unconfirmed. The individual positions are in{" "}
+            <code>tracklet_members.csv</code>.
           </p>
           <a
             className="guide-source-link"

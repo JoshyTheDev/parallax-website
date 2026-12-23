@@ -1,4 +1,5 @@
 import { PageLayout } from "@/app/components/page-layout";
+import { CANDIDATE } from "@/config/candidate";
 import { SITE } from "@/config/site";
 import "./data.css";
 
@@ -25,7 +26,7 @@ export function DataRoute() {
 
         <h2>Known-object reference</h2>
         <p>
-          The example checks its results against asteroid 764647 (2013 EH178).
+          The example checks its results against {CANDIDATE.name} (2013 EH178).
           Its predicted positions come from the{" "}
           <a href="https://ssd.jpl.nasa.gov/horizons/">JPL Horizons</a> system,
           calculated for the Pan-STARRS1 observatory (code F51). The reference
@@ -37,8 +38,9 @@ export function DataRoute() {
           Each point on the homepage chart is a detection from one of the four
           Pan-STARRS1 images. Parallax measures sources in each image
           separately, then uses the stars to line up their positions. In the
-          chart, the gold track matches asteroid 764647, but the match is
-          unconfirmed. The upper track is unidentified and also unconfirmed.
+          chart, the gold track matches {CANDIDATE.name}, but the{" "}
+          {CANDIDATE.matchStatus}. The upper track is unidentified and also
+          unconfirmed.
         </p>
         <p>
           The arrangement of points is a measured result from these images.

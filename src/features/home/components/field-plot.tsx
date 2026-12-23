@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { CANDIDATE } from "@/config/candidate";
 import { useInView } from "@/hooks/use-in-view";
 import field from "../data/pan-starrs-field.json";
 import {
@@ -34,7 +35,7 @@ export function FieldPlot() {
       <svg
         viewBox="86 2 356 374"
         role="img"
-        aria-label="Positions measured in four Pan-STARRS1 images from 13 September 2010. Most points are scattered. Four in a line match asteroid 764647, an unconfirmed candidate, and the first of these is excluded. A second line of four near the top is unidentified and also unconfirmed."
+        aria-label={`Positions measured in four Pan-STARRS1 images from 13 September 2010. Most points are scattered. Four in a line match ${CANDIDATE.name}, ${CANDIDATE.description}, and the first of these is excluded. A second line of four near the top is unidentified and also unconfirmed.`}
       >
         {others.map(({ x, y }, index) => (
           <circle
@@ -74,13 +75,13 @@ export function FieldPlot() {
           x={retained[2].x + 9}
           y={retained[2].y + 4}
         >
-          Asteroid 764647
+          Asteroid {CANDIDATE.number}
           <tspan
             className="field-plot__status"
             x={retained[2].x + 9}
             dy="1.35em"
           >
-            Unconfirmed
+            {CANDIDATE.label}
           </tspan>
         </text>
         <text x={excluded.x - 1} y={excluded.y - 9} textAnchor="middle">
