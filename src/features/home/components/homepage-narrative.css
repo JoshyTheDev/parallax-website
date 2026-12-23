@@ -739,17 +739,34 @@
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--gap);
   align-items: baseline;
-  padding: 6px 0;
+  padding: 16px 0;
+}
+
+/* The last row ends with its text, so the gap above the footer matches the gap above the heading. */
+.next li:last-child {
+  padding-bottom: 0;
 }
 
 .next li + li {
   border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
 }
 
+/* The 44px touch area comes from padding, so the link adds no height to its row. */
 .next .text-action {
   grid-column: 1 / 4;
   justify-self: start;
+  margin-block: -8px;
+  padding-block: 8px;
   font-size: inherit;
+  text-decoration-color: var(--accent);
+  transition:
+    color 0.2s var(--ease),
+    text-decoration-color 0.2s var(--ease);
+}
+
+.next .text-action:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
 }
 
 .next li p {
@@ -860,6 +877,10 @@
   .next li {
     display: block;
     padding: 8px 0 16px;
+  }
+
+  .next .text-action {
+    margin-block: 0;
   }
 
   .next li p {
