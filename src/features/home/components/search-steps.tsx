@@ -1,11 +1,13 @@
 import { useRef, type ReactNode } from "react";
 import { useInView } from "@/hooks/use-in-view";
 import { ExposureCanvas } from "./exposure-canvas";
-import { FLAWS, SOURCES, TRACK, type Box, type Point } from "./synthetic-sky";
+import { COMPARISON_FIELD, type Box, type Point } from "./synthetic-sky";
+
+const { flaws: FLAWS, sources: SOURCES, track: TRACK } = COMPARISON_FIELD;
 
 // Every strip shows the same part of the synthetic field used in the comparison
 // above, so positions line up from one step to the next.
-const STRIP: Box = { x: 320, y: 262, width: 880, height: 168 };
+const STRIP: Box = { x: 300, y: 244, width: 920, height: 204 };
 const VIEW_BOX = `${STRIP.x} ${STRIP.y} ${STRIP.width} ${STRIP.height}`;
 
 // Keeps rings from being cut off at the edge of a strip.
@@ -33,14 +35,14 @@ const track = (
       d={`M${first.x} ${first.y}L${last.x} ${last.y}`}
     />
     {TRACK.map(({ x, y }) => (
-      <circle className="mark-point" cx={x} cy={y} r={4.5} key={x} />
+      <circle className="mark-point" cx={x} cy={y} r={5.5} key={x} />
     ))}
   </>
 );
 
 const rings = (points: Point[], className: string) =>
   points.map(({ x, y }) => (
-    <circle className={className} cx={x} cy={y} r={8} key={`${x}-${y}`} />
+    <circle className={className} cx={x} cy={y} r={9.5} key={`${x}-${y}`} />
   ));
 
 type Step = {
@@ -77,7 +79,7 @@ const steps: Step[] = [
             className="mark-faded"
             cx={x}
             cy={y}
-            r={2}
+            r={2.75}
             key={`${x}-${y}`}
           />
         ))}
@@ -98,7 +100,7 @@ const steps: Step[] = [
             className="mark-faded"
             cx={x}
             cy={y}
-            r={2}
+            r={2.75}
             key={`${x}-${y}`}
           />
         ))}
@@ -118,7 +120,7 @@ const steps: Step[] = [
           d={`M${STRIP.x} ${pathY(STRIP.x)}L${stripEnd} ${pathY(stripEnd)}`}
         />
         {track}
-        <text x={866} y={pathY(866) + 34} textAnchor="middle">
+        <text x={846} y={pathY(846) + 52} textAnchor="middle">
           Predicted path
         </text>
       </>
@@ -138,7 +140,9 @@ function SearchStep({ step }: { step: Step }) {
         <p>{step.body}</p>
       </div>
       <div className="search-steps__strip" data-seen={seen} ref={stripRef}>
-        {step.image && <ExposureCanvas index={0} box={STRIP} />}
+        {step.image && (
+          <ExposureCanvas field={COMPARISON_FIELD} index={0} box={STRIP} />
+        )}
         <svg
           viewBox={VIEW_BOX}
           preserveAspectRatio="xMidYMid slice"

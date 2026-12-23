@@ -1,7 +1,7 @@
 /* Everything below the hero. Space Grotesk carries both headings and text here. */
 .narrative {
   --gap: clamp(28px, 2.8vw, 40px);
-  --chapter: clamp(136px, 13vw, 208px);
+  --chapter: clamp(96px, 9vw, 136px);
 
   color: var(--ink);
   font-family: "Space Grotesk", system-ui, sans-serif;
@@ -12,6 +12,10 @@
 .narrative section {
   border-top: 0;
   padding-block: 0;
+}
+
+.narrative section:target {
+  scroll-margin-top: 0;
 }
 
 .narrative h2 {
@@ -36,8 +40,8 @@
 .narrative .note,
 .field-plot figcaption {
   color: var(--body);
-  font-size: 15px;
-  line-height: 1.55;
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 .text-action,
@@ -68,7 +72,7 @@
 /* Opening: the path leaves the sky above and curves around the text. */
 .opening {
   position: relative;
-  min-height: clamp(700px, 56vw, 880px);
+  min-height: clamp(660px, 51vw, 800px);
   overflow: clip;
 }
 
@@ -173,7 +177,7 @@
 
 /* Comparison: one wide image with its controls directly beneath. */
 .compare {
-  margin-top: clamp(72px, 7vw, 112px);
+  margin-top: clamp(32px, 3vw, 48px);
 }
 
 .compare__intro {
@@ -232,12 +236,116 @@
   cursor: crosshair;
 }
 
+.comparison__plate:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* The crosshair and its instructions appear only for keyboard users. */
+.comparison__cursor {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  visibility: hidden;
+}
+
+.comparison__plate:focus-visible .comparison__cursor {
+  visibility: visible;
+}
+
+.comparison__keys {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.comparison__plate:focus-visible ~ .comparison__keys {
+  position: static;
+  clip-path: none;
+  width: auto;
+  height: auto;
+  margin-top: 8px;
+  font-size: 16px;
+}
+
+.comparison__caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px var(--gap);
+  margin-top: 16px;
+}
+
+.narrative .comparison__message {
+  max-width: 62ch;
+  min-height: 3.2em;
+  color: var(--ink);
+}
+
+.comparison__message strong {
+  color: var(--flag);
+  font-weight: 500;
+}
+
+.comparison__message [data-correct="true"] strong {
+  color: var(--exe);
+}
+
+.narrative .comparison__caption .note {
+  flex: none;
+  max-width: 100%;
+}
+
+.mark-wrong {
+  fill: none;
+  stroke: var(--flag);
+  stroke-width: 2.5;
+  animation: narrative-lock 0.3s var(--ease);
+}
+
 .comparison__controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 32px;
-  min-height: 72px;
-  border-bottom: 1px solid var(--line);
+  gap: 12px 24px;
+  margin-top: 8px;
+}
+
+.control-button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--control-line);
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+  transition:
+    background-color 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+
+.control-button:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.control-button--strong {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--paper);
+}
+
+.control-button--strong:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.control-button[aria-disabled="true"] {
+  border-color: var(--line);
+  color: var(--body);
+  cursor: default;
 }
 
 .comparison__images {
@@ -309,29 +417,14 @@
   outline-offset: 3px;
 }
 
-.narrative .comparison__message {
-  flex: 1;
-  max-width: none;
-  color: var(--ink);
-  font-size: 17px;
-  line-height: 1.45;
-  text-align: right;
-}
-
 .comparison__message span {
   animation: narrative-fade 0.3s ease-out;
 }
 
 .comparison__answer {
-  white-space: nowrap;
-}
-
-.narrative .note {
-  max-width: none;
-}
-
-.compare .note {
-  margin-top: 16px;
+  display: flex;
+  gap: 12px;
+  margin-left: auto;
 }
 
 /* Annotations shared by the comparison and the search strips. */
@@ -357,7 +450,6 @@
 
 .mark-faded {
   fill: var(--control-line);
-  opacity: 0.55;
 }
 
 .mark-predicted {
@@ -461,7 +553,7 @@
 }
 
 .search-steps {
-  margin: 64px 0 0;
+  margin: 48px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -474,7 +566,7 @@
 }
 
 .search-steps__copy {
-  grid-column: 1 / 5;
+  grid-column: 1 / 4;
 }
 
 .search-steps h3 {
@@ -494,8 +586,8 @@
 
 .search-steps__strip {
   position: relative;
-  grid-column: 5 / -1;
-  height: 168px;
+  grid-column: 4 / -1;
+  height: 232px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -518,7 +610,7 @@
 }
 
 .field-plot {
-  grid-column: 1 / 8;
+  grid-column: 1 / 7;
   margin: 0;
 }
 
@@ -543,7 +635,6 @@
 
 .field-plot__other {
   fill: var(--control-line);
-  opacity: 0.7;
 }
 
 .field-plot__known {
@@ -583,6 +674,11 @@
   font-weight: 500;
 }
 
+.field-plot .field-plot__status {
+  fill: var(--body);
+  font-weight: 400;
+}
+
 .field-plot__candidate {
   fill: var(--ink);
 }
@@ -596,15 +692,22 @@
 }
 
 .result__copy {
-  grid-column: 8 / -1;
+  grid-column: 7 / -1;
 }
 
 .result__copy p {
   margin-top: 20px;
 }
 
-.result__copy h2 + p {
-  margin-top: 28px;
+.narrative .result__status {
+  max-width: none;
+  margin-top: 16px;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.result__status + p {
+  margin-top: 24px;
 }
 
 .result__copy .text-action {
@@ -613,12 +716,16 @@
 
 /* Next: a plain index of places to go. */
 .next {
-  padding-bottom: clamp(96px, 9vw, 136px) !important;
+  padding-bottom: clamp(64px, 6vw, 96px) !important;
   margin-top: var(--chapter);
 }
 
+.next__intro {
+  margin-top: 20px !important;
+}
+
 .next ul {
-  margin: 48px 0 0;
+  margin: 40px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -633,6 +740,7 @@
 }
 
 .next li a {
+  display: inline-block;
   grid-column: 1 / 7;
   justify-self: start;
   color: var(--accent);
@@ -640,7 +748,7 @@
   font-weight: 500;
   letter-spacing: -0.02em;
   text-decoration: underline;
-  text-decoration-color: transparent;
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 6px;
   transition: text-decoration-color 0.2s var(--ease);
@@ -650,18 +758,36 @@
   text-decoration-color: currentColor;
 }
 
+.next__arrow {
+  display: inline-block;
+  margin-left: 0.15em;
+  transition: transform 0.2s var(--ease);
+}
+
+.next li a:is(:hover, :focus-visible) .next__arrow {
+  transform: translateX(5px);
+}
+
 .next li p {
   grid-column: 7 / -1;
 }
 
 @media (max-width: 1180px) {
   .search-steps__copy {
-    grid-column: 1 / 6;
+    grid-column: 1 / 5;
   }
 
   .search-steps__strip {
-    grid-column: 6 / -1;
-    height: 200px;
+    grid-column: 5 / -1;
+    height: 220px;
+  }
+
+  .field-plot text {
+    font-size: 11px;
+  }
+
+  .field-plot .field-plot__name {
+    font-size: 12.5px;
   }
 }
 
@@ -711,20 +837,18 @@
     margin-top: 20px;
   }
 
-  .comparison__controls {
-    flex-wrap: wrap;
-    padding: 12px 0;
+  /* The note comes first here, so it stays next to the image. */
+  .comparison__caption {
+    flex-direction: column-reverse;
+    margin-top: 12px;
   }
 
-  .narrative .comparison__message {
-    flex-basis: 100%;
-    order: 1;
-    min-height: 3em;
-    text-align: left;
+  .field-plot text {
+    font-size: 8.5px;
   }
 
-  .comparison__answer {
-    margin-left: auto;
+  .field-plot .field-plot__name {
+    font-size: 10.5px;
   }
 
   .search-steps {
@@ -744,20 +868,34 @@
   }
 
   .search-steps__strip {
-    height: 168px;
+    height: 220px;
     margin-top: 16px;
   }
 }
 
 @media (max-width: 670px) {
   .narrative {
-    --chapter: 112px;
+    --chapter: 72px;
 
     font-size: 17px;
   }
 
   .comparison__controls {
-    column-gap: 20px;
+    column-gap: 16px;
+  }
+
+  /* Room for the longest message, so the controls do not jump. */
+  .narrative .comparison__message {
+    min-height: 4.8em;
+  }
+
+  .comparison__answer {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .comparison__answer .control-button {
+    flex: 1;
   }
 
   .comparison__images legend {
@@ -770,15 +908,15 @@
   }
 
   .search-steps__strip {
-    height: 140px;
+    height: 200px;
   }
 
   .field-plot text {
-    font-size: 13px;
+    font-size: 15px;
   }
 
   .field-plot .field-plot__name {
-    font-size: 15px;
+    font-size: 17px;
   }
 
   .next li {
@@ -787,5 +925,16 @@
 
   .next li p {
     margin-top: 8px;
+  }
+}
+
+/* Keep the plot's labels readable when the drawing is at its smallest. */
+@media (max-width: 380px) {
+  .field-plot text {
+    font-size: 17px;
+  }
+
+  .field-plot .field-plot__name {
+    font-size: 18px;
   }
 }

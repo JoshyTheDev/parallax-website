@@ -10,8 +10,15 @@ export const SITE = {
   accessibilityPage: "accessibility.html",
 } as const;
 
+// On the home page this stays an in-page link, so the page does not reload.
+const evidenceHref =
+  document.documentElement.dataset.page === "home"
+    ? "#evidence"
+    : `${SITE.homePage}#evidence`;
+
 export const NAV_LINKS = [
   { id: "home", label: "Home", href: SITE.homePage },
+  { id: "evidence", label: "Evidence", href: evidenceHref },
   { id: "install", label: "Install", href: SITE.installPage },
 ] as const;
 

@@ -37,7 +37,8 @@ export function DataRoute() {
           Each point on the homepage chart is a detection from one of the four
           Pan-STARRS1 images. Parallax measures sources in each image
           separately, then uses the stars to line up their positions. In the
-          chart, T001 matches asteroid 764647. T002 has not been confirmed.
+          chart, the gold track matches asteroid 764647, but the match is
+          unconfirmed. The upper track is unidentified and also unconfirmed.
         </p>
         <p>
           The arrangement of points is a measured result from these images.

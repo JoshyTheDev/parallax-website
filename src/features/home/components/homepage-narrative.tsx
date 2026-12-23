@@ -28,7 +28,11 @@ export function HomepageNarrative() {
         <ArchivePath />
       </section>
 
-      <section className="wrap compare" aria-labelledby="compare-title">
+      <section
+        className="wrap compare"
+        id="images"
+        aria-labelledby="compare-title"
+      >
         <div className="compare__intro">
           <h2 id="compare-title">One of these points is moving</h2>
           <p>
@@ -37,10 +41,6 @@ export function HomepageNarrative() {
           </p>
         </div>
         <ImageComparison />
-        <p className="note">
-          Synthetic images made for this demonstration. They do not show real
-          sky.
-        </p>
       </section>
 
       <section className="wrap method" aria-labelledby="method-title">
@@ -56,10 +56,17 @@ export function HomepageNarrative() {
         <SearchSteps />
       </section>
 
-      <section className="wrap result" aria-labelledby="result-title">
+      <section
+        className="wrap result"
+        id="evidence"
+        aria-labelledby="result-title"
+      >
         <FieldPlot />
         <div className="result__copy">
           <h2 id="result-title">A faint track from September 2010</h2>
+          <p className="result__status">
+            Unconfirmed candidate. Not yet reviewed by the Minor Planet Center.
+          </p>
           <p>
             Parallax’s public example found the track marked in gold without
             being told where to look. It matches the predicted position of
@@ -87,9 +94,18 @@ export function HomepageNarrative() {
 
       <section className="wrap next" aria-labelledby="next-title">
         <h2 id="next-title">Look through the images yourself</h2>
+        <p className="next__intro">
+          A track that matches no known asteroid is kept as an unconfirmed
+          candidate for review. It does not count as a discovery.
+        </p>
         <ul>
           <li>
-            <a href={SITE.installPage}>Run the example</a>
+            <a href={SITE.installPage}>
+              Run the example
+              <span className="next__arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
             <p>
               A small Python program that downloads the 2010 images and finds
               the same track on your own computer.
@@ -98,6 +114,9 @@ export function HomepageNarrative() {
           <li>
             <a href={`${SITE.softwareRepoUrl}/blob/main/docs/validation.md`}>
               Check the results
+              <span className="next__arrow" aria-hidden="true">
+                →
+              </span>
             </a>
             <p>
               How Parallax has been tested, what was corrected, and what is
@@ -107,6 +126,9 @@ export function HomepageNarrative() {
           <li>
             <a href={`${SITE.softwareRepoUrl}/discussions`}>
               Join the discussion
+              <span className="next__arrow" aria-hidden="true">
+                →
+              </span>
             </a>
             <p>
               Questions, corrections and results from your own runs are welcome.

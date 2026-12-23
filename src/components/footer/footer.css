@@ -139,6 +139,7 @@ html[data-page="home"] .site-footer {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
     justify-content: stretch;
+    align-items: start;
     gap: 0 24px;
     font-size: 14px;
   }
@@ -151,12 +152,12 @@ html[data-page="home"] .site-footer {
   }
   .footer-disclaimer {
     padding-top: 18px;
-    font-size: 13px;
+    font-size: 14px;
   }
   .footer-bottom {
     align-items: center;
     margin-top: 16px;
     padding-bottom: calc(24px + env(safe-area-inset-bottom));
-    font-size: 13px;
+    font-size: 14px;
   }
 }

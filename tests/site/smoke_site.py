@@ -136,6 +136,12 @@ def check_motion_preferences(browser: Browser, base: str) -> None:
             page.goto(base)
             playback = page.get_by_role("button", name="Pause animation")
             expect(playback).to_have_count(1 if expected else 0)
+            # Drawings wait to be scrolled to, unless motion is reduced.
+            page.wait_for_timeout(500)
+            plot = page.locator(".field-plot")
+            expect(plot).to_have_attribute("data-seen", "false" if expected else "true")
+            if not expected:
+                expect(page.locator('[data-seen="false"]')).to_have_count(0)
             if expected:
                 page.wait_for_function(
                     """() => {
@@ -155,7 +161,7 @@ def check_image_comparison(browser: Browser, base: str) -> None:
         page = ctx.new_page()
         page.goto(base)
         comparison = page.locator(".comparison")
-        plate = comparison.locator("svg")
+        plate = comparison.locator(".comparison__plate svg")
         status = comparison.get_by_role("status")
         page.get_by_role("radio", name="1", exact=True).focus()
         page.keyboard.press("ArrowRight")
@@ -170,13 +176,31 @@ def check_image_comparison(browser: Browser, base: str) -> None:
                 "y": box["height"] / 2 + (y - 280) * scale,
             })
 
+        select(100, 300)
+        expect(status).to_contain_text("Not this one.")
         select(731, 354.5)
-        expect(status).to_contain_text("This is the one")
+        expect(status).to_contain_text("Correct.")
         expect(comparison.locator(".mark-track")).to_have_count(1)
-        comparison.get_by_role("button", name="Start again").click()
+        comparison.get_by_role("button", name="Reset").click()
         expect(comparison.locator(".mark-track")).to_have_count(0)
         comparison.get_by_role("button", name="Show me").click()
-        expect(status).to_contain_text("This is the one")
+        expect(status).to_contain_text("Here it is.")
+        comparison.get_by_role("button", name="Reset").click()
+
+        # The same exercise by keyboard: from the centre (672, 280), go right 4 and down 5 steps of 14.
+        field = comparison.get_by_role("application")
+        page.get_by_role("radio", name="2", exact=True).focus()
+        page.keyboard.press("Shift+Tab")
+        expect(field).to_be_focused()
+        expect(comparison.locator(".comparison__cursor")).to_be_visible()
+        page.keyboard.press("2")
+        page.keyboard.press("Enter")
+        expect(status).to_contain_text("Not this one.")
+        for key, count in (("ArrowRight", 4), ("ArrowDown", 5)):
+            for _ in range(count):
+                page.keyboard.press(key)
+        page.keyboard.press("Enter")
+        expect(status).to_contain_text("Correct.")
         # Reduced motion keeps the images still until they are asked to play.
         expect(comparison.get_by_role("button", name="Play")).to_be_visible()
 
@@ -210,6 +234,21 @@ def check_image_comparison(browser: Browser, base: str) -> None:
         assert page.evaluate(checked) == 0
         expect(tracking).to_have_attribute("data-phase", "done", timeout=6000)
         expect(page.locator(".comparison").get_by_role("button", name="Play")).to_be_visible()
+
+
+def check_evidence_link(browser: Browser, base: str) -> None:
+    in_view = "() => Math.abs(document.querySelector('#evidence').getBoundingClientRect().top) < 200"
+    with browser.new_context(viewport={"width": 1440, "height": 900}) as ctx:
+        page = ctx.new_page()
+        for start in (base, base + "get-started.html"):
+            page.goto(start)
+            page.locator("header nav:not(.mobile-nav)").get_by_text("Evidence", exact=True).click()
+            page.wait_for_function(in_view, timeout=8000)
+    with browser.new_context(reduced_motion="reduce") as ctx:
+        page = ctx.new_page()
+        page.goto(base)
+        expect(page.locator(".hero-headline-sizer").first).to_be_visible()
+        expect(page.locator(".result__status")).to_contain_text("Unconfirmed candidate.")
 
 
 def check_copy_fallback(browser: Browser, base: str) -> None:
@@ -364,6 +403,7 @@ def main(base: str) -> int:
             check_mobile_and_layout,
             check_motion_preferences,
             check_image_comparison,
+            check_evidence_link,
             check_copy_fallback,
             check_keyboard_access,
         ):

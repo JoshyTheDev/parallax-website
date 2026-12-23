@@ -3,6 +3,7 @@ import { Pause, Play } from "lucide-react";
 import { SITE } from "@/config/site";
 import { createSkyScene, randomSeed, type SkyScene } from "./sky-scene";
 import { createLayer, drawSky, type Layer, type Layout } from "./sky-render";
+import { HeroFrame } from "./hero-frame";
 import { applyScan, scheduleAt } from "./headline-scan";
 import "@fontsource/space-grotesk/500.css";
 import "./hero.css";
@@ -291,6 +292,8 @@ export function HomeHero() {
     }
 
     syncRef.current = sync;
+    // Reduced motion never runs a frame, so show the first question here.
+    updateHeadline();
     measure();
     paint();
     sync();
@@ -355,13 +358,14 @@ export function HomeHero() {
             recover asteroids.
           </p>
           <div className="hero-actions">
-            <a className="hero-btn hero-btn--primary" href="#how">
-              Explore Parallax
+            <a className="hero-btn hero-btn--primary" href="#images">
+              Look at the images
             </a>
-            <a className="hero-btn" href={SITE.installPage}>
+            <a className="hero-link" href={SITE.installPage}>
               Install
             </a>
           </div>
+          <HeroFrame playing={!paused && !reduced} />
         </div>
       </div>
       {!reduced && (
