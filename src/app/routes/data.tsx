@@ -42,7 +42,9 @@ export function DataRoute() {
         <p>
           The arrangement of points is a measured result from these images.
           Where the homepage shows decorative motion, such as the sky and
-          shooting stars, it is an illustration and not survey data.
+          shooting stars, it is an illustration and not survey data. The star
+          images you can compare on the homepage, and the search steps below
+          them, use synthetic data made for the demonstration.
         </p>
 
         <h2>What is not included</h2>

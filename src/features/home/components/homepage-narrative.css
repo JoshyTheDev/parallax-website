@@ -1,0 +1,791 @@
+/* Everything below the hero. Space Grotesk carries both headings and text here. */
+.narrative {
+  --gap: clamp(28px, 2.8vw, 40px);
+  --chapter: clamp(136px, 13vw, 208px);
+
+  color: var(--ink);
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.narrative section {
+  border-top: 0;
+  padding-block: 0;
+}
+
+.narrative h2 {
+  font-size: clamp(34px, 3.5vw, 50px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.narrative p {
+  max-width: 54ch;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.narrative svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.narrative .note,
+.field-plot figcaption {
+  color: var(--body);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.text-action,
+.field-plot figcaption a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.2s var(--ease);
+}
+
+.text-action {
+  min-height: 44px;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.text-action:hover,
+.field-plot figcaption a:hover {
+  text-decoration-color: currentColor;
+}
+
+.field-plot figcaption a {
+  display: inline;
+}
+
+/* Opening: the path leaves the sky above and curves around the text. */
+.opening {
+  position: relative;
+  min-height: clamp(700px, 56vw, 880px);
+  overflow: clip;
+}
+
+.opening__copy {
+  position: relative;
+  z-index: 1;
+  padding-top: clamp(96px, 9vw, 136px);
+}
+
+.opening h2 {
+  max-width: 13em;
+  font-size: clamp(38px, 4.3vw, 64px);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+}
+
+.opening p {
+  max-width: 46ch;
+  margin-top: 20px;
+}
+
+.opening h2 + p {
+  margin-top: 32px;
+}
+
+.archive-path {
+  --draw: 2.6s;
+
+  position: absolute;
+  inset: 0;
+  margin: 0;
+}
+
+.archive-path path {
+  fill: none;
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+}
+
+.archive-path .archive-path__reveal {
+  stroke: #fff;
+  stroke-width: 6;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  vector-effect: none;
+  transition: stroke-dashoffset var(--draw) linear;
+}
+
+.archive-path[data-seen="true"] .archive-path__reveal {
+  stroke-dashoffset: 0;
+}
+
+.archive-path__before {
+  stroke: var(--control-line);
+  stroke-dasharray: 2 9;
+  stroke-linecap: round;
+}
+
+.archive-path__after {
+  stroke: var(--accent);
+}
+
+.archive-path__marker {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border: 1.25px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  opacity: 0;
+  transition: opacity 0.4s var(--ease) calc(var(--at) * var(--draw));
+}
+
+/* Each marker appears as the line reaches it. */
+.archive-path[data-seen="true"] .archive-path__marker {
+  opacity: 1;
+}
+
+.archive-path__marker--known {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.archive-path__label {
+  position: absolute;
+  top: 50%;
+  left: 26px;
+  width: max-content;
+  max-width: 150px;
+  color: var(--body);
+  font-size: 16px;
+  line-height: 1.35;
+  transform: translateY(-50%);
+}
+
+.archive-path__marker--known .archive-path__label {
+  top: 28px;
+  left: 12px;
+  color: var(--accent);
+}
+
+/* Comparison: one wide image with its controls directly beneath. */
+.compare {
+  margin-top: clamp(72px, 7vw, 112px);
+}
+
+.compare__intro {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  align-items: end;
+  margin-bottom: 40px;
+}
+
+.compare__intro h2 {
+  grid-column: 1 / 7;
+}
+
+.compare__intro p {
+  grid-column: 8 / -1;
+}
+
+.comparison__plate {
+  position: relative;
+  height: clamp(420px, 41.6vw, 560px);
+}
+
+.exposure {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.exposure--current {
+  z-index: 2;
+  animation: narrative-fade 0.32s ease-out;
+}
+
+.exposure--previous {
+  z-index: 1;
+}
+
+.exposure--hidden {
+  visibility: hidden;
+}
+
+@keyframes narrative-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.comparison__plate svg {
+  z-index: 3;
+  position: relative;
+  cursor: crosshair;
+}
+
+.comparison__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px 32px;
+  min-height: 72px;
+  border-bottom: 1px solid var(--line);
+}
+
+.comparison__images {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.comparison__images legend {
+  float: left;
+  margin-right: 8px;
+  padding: 0;
+  color: var(--body);
+  font-size: 17px;
+}
+
+.comparison__images label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--body);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.comparison__images input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.comparison__images span {
+  padding: 2px 6px;
+  transition: color 0.2s var(--ease);
+}
+
+/* One underline that slides to the current image. */
+.comparison__images label:first-of-type::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  left: 11px;
+  width: 22px;
+  height: 2px;
+  background: var(--accent);
+  transform: translateX(calc(var(--current) * 44px));
+  transition: transform 0.32s var(--ease);
+}
+
+.comparison__images label:hover span {
+  color: var(--ink);
+}
+
+.comparison__images input:checked + span {
+  color: var(--ink);
+}
+
+.comparison__images input:focus-visible + span {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.narrative .comparison__message {
+  flex: 1;
+  max-width: none;
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.45;
+  text-align: right;
+}
+
+.comparison__message span {
+  animation: narrative-fade 0.3s ease-out;
+}
+
+.comparison__answer {
+  white-space: nowrap;
+}
+
+.narrative .note {
+  max-width: none;
+}
+
+.compare .note {
+  margin-top: 16px;
+}
+
+/* Annotations shared by the comparison and the search strips. */
+.mark-track,
+.mark-predicted,
+.mark-current,
+.mark-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.mark-other,
+.mark-point {
+  fill: var(--accent);
+}
+
+.mark-ring {
+  stroke: var(--ink);
+  stroke-width: 1;
+  opacity: 0.75;
+}
+
+.mark-faded {
+  fill: var(--control-line);
+  opacity: 0.55;
+}
+
+.mark-predicted {
+  stroke: var(--control-line);
+  stroke-dasharray: 7 7;
+}
+
+/* The line waits until the ring has followed the point through every image. It
+   is then drawn at the pace of the ring's next pass. */
+.tracking .mark-track {
+  clip-path: inset(-4px);
+  transition: clip-path var(--pass) linear;
+}
+
+.tracking[data-phase="tracking"] .mark-track {
+  clip-path: inset(-4px 100% -4px -4px);
+}
+
+.tracking .mark-other {
+  transition: opacity 0.32s var(--ease);
+}
+
+.tracking .mark-other[data-shown="false"] {
+  opacity: 0;
+}
+
+.tracking__ring {
+  transition: transform 0.32s var(--ease);
+}
+
+/* Back at the first image, the ring reappears instead of sliding backwards. */
+.tracking__ring--return {
+  animation: narrative-return 0.32s ease-out;
+  transition: none;
+}
+
+.tracking .mark-current {
+  animation: narrative-lock 0.5s var(--ease);
+}
+
+@keyframes narrative-return {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes narrative-lock {
+  from {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+/* Each search strip plays its step once. Lines are drawn from left to right. */
+.mark-leaving {
+  fill: none;
+  stroke: var(--ink);
+  opacity: 0;
+}
+
+.search-steps__strip :is(.mark-ring, .mark-faded, .mark-leaving, text) {
+  transition: opacity 0.9s var(--ease) 0.25s;
+}
+
+.search-steps__strip[data-seen="false"] :is(.mark-ring, .mark-faded, text) {
+  opacity: 0;
+}
+
+.search-steps__strip[data-seen="false"] .mark-leaving,
+.search-steps__strip[data-seen="false"]:has(.mark-leaving) .mark-ring {
+  opacity: 0.75;
+}
+
+.search-steps__strip path,
+.field-plot :is(.field-plot__excluded-line, .field-plot__known-line) {
+  clip-path: inset(-4px);
+  transition: clip-path 0.9s var(--ease) 0.25s;
+}
+
+.search-steps__strip .mark-predicted {
+  transition-duration: 1.5s;
+}
+
+.search-steps__strip[data-seen="false"] path,
+.field-plot[data-seen="false"]
+  :is(.field-plot__excluded-line, .field-plot__known-line) {
+  clip-path: inset(-4px 100% -4px -4px);
+}
+
+/* Method: four aligned views of one strip, read from top to bottom. */
+.method {
+  margin-top: var(--chapter);
+}
+
+.method__intro {
+  max-width: 800px;
+}
+
+.method__intro p {
+  margin-top: 24px;
+}
+
+.search-steps {
+  margin: 64px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-steps li {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  align-items: center;
+}
+
+.search-steps__copy {
+  grid-column: 1 / 5;
+}
+
+.search-steps h3 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.search-steps__copy p {
+  max-width: 38ch;
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.search-steps__strip {
+  position: relative;
+  grid-column: 5 / -1;
+  height: 168px;
+  border-bottom: 1px solid var(--line);
+}
+
+.search-steps__strip svg {
+  position: relative;
+}
+
+.search-steps__strip text {
+  fill: var(--body);
+  font-size: 16px;
+}
+
+/* Result: the measured field takes the larger share of the page. */
+.result {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  align-items: center;
+  margin-top: var(--chapter);
+}
+
+.field-plot {
+  grid-column: 1 / 8;
+  margin: 0;
+}
+
+.field-plot svg {
+  height: auto;
+}
+
+.field-plot figcaption {
+  max-width: 62ch;
+  margin-top: 24px;
+}
+
+.field-plot text {
+  fill: var(--body);
+  font-size: 8.5px;
+}
+
+.field-plot path {
+  fill: none;
+  stroke-width: 0.8;
+}
+
+.field-plot__other {
+  fill: var(--control-line);
+  opacity: 0.7;
+}
+
+.field-plot__known {
+  fill: var(--accent);
+}
+
+.field-plot__known-line,
+.field-plot__excluded-line {
+  stroke: var(--accent);
+}
+
+.field-plot__excluded-line {
+  stroke-dasharray: 2 2.5;
+}
+
+.field-plot .field-plot__known-line {
+  transition-delay: 0.7s;
+}
+
+.field-plot .field-plot__name {
+  transition: opacity 0.6s var(--ease) 1.3s;
+}
+
+.field-plot[data-seen="false"] .field-plot__name {
+  opacity: 0;
+}
+
+.field-plot__excluded {
+  fill: var(--paper);
+  stroke: var(--accent);
+  stroke-width: 0.8;
+}
+
+.field-plot .field-plot__name {
+  fill: var(--accent);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.field-plot__candidate {
+  fill: var(--ink);
+}
+
+.field-plot__candidate-line {
+  stroke: var(--ink);
+}
+
+.field-plot__scale {
+  stroke: var(--control-line);
+}
+
+.result__copy {
+  grid-column: 8 / -1;
+}
+
+.result__copy p {
+  margin-top: 20px;
+}
+
+.result__copy h2 + p {
+  margin-top: 28px;
+}
+
+.result__copy .text-action {
+  margin-top: 20px;
+}
+
+/* Next: a plain index of places to go. */
+.next {
+  padding-bottom: clamp(96px, 9vw, 136px) !important;
+  margin-top: var(--chapter);
+}
+
+.next ul {
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.next li {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  align-items: baseline;
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+}
+
+.next li a {
+  grid-column: 1 / 7;
+  justify-self: start;
+  color: var(--accent);
+  font-size: clamp(24px, 2.1vw, 30px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 0.2s var(--ease);
+}
+
+.next li a:hover {
+  text-decoration-color: currentColor;
+}
+
+.next li p {
+  grid-column: 7 / -1;
+}
+
+@media (max-width: 1180px) {
+  .search-steps__copy {
+    grid-column: 1 / 6;
+  }
+
+  .search-steps__strip {
+    grid-column: 6 / -1;
+    height: 200px;
+  }
+}
+
+@media (max-width: 900px) {
+  .opening {
+    min-height: 0;
+  }
+
+  .opening__copy {
+    padding-top: 56px;
+  }
+
+  .opening h2 {
+    max-width: 15em;
+  }
+
+  .archive-path {
+    position: relative;
+    height: 340px;
+    margin-top: 40px;
+  }
+
+  .archive-path__label {
+    right: 24px;
+    left: auto;
+    text-align: right;
+  }
+
+  .archive-path__marker--known .archive-path__label {
+    top: 50%;
+    left: auto;
+  }
+
+  .compare__intro {
+    display: block;
+  }
+
+  /* The text comes first here, so the plot is introduced before it is seen. */
+  .result {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 48px;
+  }
+
+  .compare__intro p {
+    margin-top: 20px;
+  }
+
+  .comparison__controls {
+    flex-wrap: wrap;
+    padding: 12px 0;
+  }
+
+  .narrative .comparison__message {
+    flex-basis: 100%;
+    order: 1;
+    min-height: 3em;
+    text-align: left;
+  }
+
+  .comparison__answer {
+    margin-left: auto;
+  }
+
+  .search-steps {
+    margin-top: 48px;
+  }
+
+  .search-steps li {
+    display: block;
+  }
+
+  .search-steps li + li {
+    margin-top: 40px;
+  }
+
+  .search-steps__copy p {
+    max-width: 54ch;
+  }
+
+  .search-steps__strip {
+    height: 168px;
+    margin-top: 16px;
+  }
+}
+
+@media (max-width: 670px) {
+  .narrative {
+    --chapter: 112px;
+
+    font-size: 17px;
+  }
+
+  .comparison__controls {
+    column-gap: 20px;
+  }
+
+  .comparison__images legend {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .comparison__images {
+    margin-left: -12px;
+  }
+
+  .search-steps__strip {
+    height: 140px;
+  }
+
+  .field-plot text {
+    font-size: 13px;
+  }
+
+  .field-plot .field-plot__name {
+    font-size: 15px;
+  }
+
+  .next li {
+    display: block;
+  }
+
+  .next li p {
+    margin-top: 8px;
+  }
+}

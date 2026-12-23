@@ -37,9 +37,9 @@ def check_navigation(browser: Browser, base: str) -> None:
         expect(page.locator("#content")).to_be_focused()
         page.locator(".desktop-theme[aria-label='Use light theme']").click()
         expect(page.locator("html")).to_have_attribute("data-theme", "light")
-        expect(page.get_by_role("heading", name="Not every discovery requires a new observation.")).to_be_visible()
-        expect(page.locator(".narrative-chapter")).to_have_count(5)
-        expect(page.get_by_role("link", name="View research evidence")).to_be_visible()
+        expect(page.get_by_role("heading", name="An asteroid can be photographed years before anyone notices it")).to_be_visible()
+        expect(page.locator(".narrative > section")).to_have_count(5)
+        expect(page.get_by_role("link", name="Read the research evidence")).to_be_visible()
         page.reload()
         expect(page.locator("html")).to_have_attribute("data-theme", "light")
         page.locator("header nav:not(.mobile-nav)").get_by_text("Install", exact=True).click()
@@ -68,7 +68,7 @@ def check_navigation(browser: Browser, base: str) -> None:
         page.locator("header nav:not(.mobile-nav)").get_by_text("Home", exact=True).click()
         expect(page).to_have_url(base + "index.html")
         expect(page.locator('header nav:not(.mobile-nav) a[aria-current="page"]')).to_have_text("Home")
-        expect(page.locator(".narrative-chapter")).to_have_count(5)
+        expect(page.locator(".narrative > section")).to_have_count(5)
 
 
 def assert_navigation_matches(page) -> None:
@@ -126,7 +126,7 @@ def check_mobile_and_layout(browser: Browser, base: str) -> None:
                         page.locator(".methods").get_by_role("button", name="pip", exact=True).click()
                         expect(page.locator(".shell code").first).to_contain_text("python3 -m venv")
                     else:
-                        expect(page.locator(".narrative-chapter")).to_have_count(5)
+                        expect(page.locator(".narrative > section")).to_have_count(5)
 
 
 def check_motion_preferences(browser: Browser, base: str) -> None:
@@ -148,6 +148,68 @@ def check_motion_preferences(browser: Browser, base: str) -> None:
                       return false;
                     }"""
                 )
+
+
+def check_image_comparison(browser: Browser, base: str) -> None:
+    with browser.new_context(reduced_motion="reduce", viewport={"width": 1440, "height": 900}) as ctx:
+        page = ctx.new_page()
+        page.goto(base)
+        comparison = page.locator(".comparison")
+        plate = comparison.locator("svg")
+        status = comparison.get_by_role("status")
+        page.get_by_role("radio", name="1", exact=True).focus()
+        page.keyboard.press("ArrowRight")
+        expect(page.get_by_role("radio", name="2", exact=True)).to_be_checked()
+        # The moving point in image 2, in field units (see synthetic-sky.ts).
+        def select(x: float, y: float) -> None:
+            plate.scroll_into_view_if_needed()
+            box = plate.bounding_box()
+            scale = max(box["width"] / 1344, box["height"] / 560)
+            plate.click(position={
+                "x": box["width"] / 2 + (x - 672) * scale,
+                "y": box["height"] / 2 + (y - 280) * scale,
+            })
+
+        select(731, 354.5)
+        expect(status).to_contain_text("This is the one")
+        expect(comparison.locator(".mark-track")).to_have_count(1)
+        comparison.get_by_role("button", name="Start again").click()
+        expect(comparison.locator(".mark-track")).to_have_count(0)
+        comparison.get_by_role("button", name="Show me").click()
+        expect(status).to_contain_text("This is the one")
+        # Reduced motion keeps the images still until they are asked to play.
+        expect(comparison.get_by_role("button", name="Play")).to_be_visible()
+
+    # Otherwise they play in view, and hold still out of view or when paused.
+    with browser.new_context(reduced_motion="no-preference", viewport={"width": 1440, "height": 900}) as ctx:
+        page = ctx.new_page()
+        page.goto(base)
+        checked = "() => [...document.querySelectorAll('.comparison input')].findIndex(e => e.checked)"
+        page.wait_for_timeout(1500)
+        assert page.evaluate(checked) == 0, "images advanced before they were in view"
+        page.locator(".comparison__plate").scroll_into_view_if_needed()
+        page.wait_for_function(f"({checked})() > 0")
+        page.evaluate("scrollTo({ top: 0, behavior: 'instant' })")
+        page.wait_for_timeout(400)
+        held = page.evaluate(checked)
+        page.wait_for_timeout(1500)
+        assert page.evaluate(checked) == held, "images advanced out of view"
+        page.locator(".comparison__plate").scroll_into_view_if_needed()
+        page.wait_for_function(f"({checked})() !== {held}")
+        page.locator(".comparison").get_by_role("button", name="Pause").click()
+        held = page.evaluate(checked)
+        page.wait_for_timeout(1500)
+        assert page.evaluate(checked) == held, "images advanced while paused"
+
+        # The ring follows the point through every image before the line is drawn, then the pause is restored.
+        page.locator(".comparison").get_by_role("button", name="Show me").click()
+        tracking = page.locator(".tracking")
+        expect(tracking).to_have_attribute("data-phase", "tracking")
+        assert page.evaluate(checked) == 0
+        expect(tracking).to_have_attribute("data-phase", "drawing", timeout=6000)
+        assert page.evaluate(checked) == 0
+        expect(tracking).to_have_attribute("data-phase", "done", timeout=6000)
+        expect(page.locator(".comparison").get_by_role("button", name="Play")).to_be_visible()
 
 
 def check_copy_fallback(browser: Browser, base: str) -> None:
@@ -186,8 +248,8 @@ def check_keyboard_access(browser: Browser, base: str) -> None:
                 )
             )
         assert any(label in ("Use dark theme", "Use light theme") for label in seen), seen
-        assert any("Installation guide" in label for label in seen), seen
-        expect(page.get_by_role("heading", name="Explore the archives yourself.")).to_be_visible()
+        assert any("Run the example" in label for label in seen), seen
+        expect(page.get_by_role("heading", name="Look through the images yourself")).to_be_visible()
         page = ctx.new_page()
         page.goto(base + "get-started.html")
         page.keyboard.press("Tab")
@@ -301,6 +363,7 @@ def main(base: str) -> int:
             check_navigation,
             check_mobile_and_layout,
             check_motion_preferences,
+            check_image_comparison,
             check_copy_fallback,
             check_keyboard_access,
         ):
