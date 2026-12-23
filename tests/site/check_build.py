@@ -22,6 +22,8 @@ REPO = Path(__file__).resolve().parents[2]
 DIST = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else REPO / "dist"
 BASE_PATH = os.environ.get("SITE_BASE", "/")
 BASE_URL = PRODUCTION_BASE_URL
+# Old addresses that only redirect, and the page each one leads to.
+REDIRECTS = {"get-started.html": "install.html"}
 SKIP_SCHEMES = ("http://", "https://", "mailto:", "tel:", "data:", "javascript:", "#")
 
 
@@ -63,6 +65,26 @@ def local_path(ref: str) -> Path | None:
     return None
 
 
+def check_redirect(name: str, target: str) -> list[str]:
+    if not (DIST / name).is_file():
+        return [f"{name}: redirect page is missing from the build output"]
+    html = (DIST / name).read_text(encoding="utf-8")
+    page = Page()
+    page.feed(html)
+    problems = []
+    if not re.search(rf'<meta http-equiv="refresh" content="0; url={re.escape(target)}"', html):
+        problems.append(f"{name}: no meta refresh to {target}")
+    if f'<a href="{target}">' not in html:
+        problems.append(f"{name}: no link to {target}")
+    if page.canonical != BASE_URL + target:
+        problems.append(f"{name}: canonical is {page.canonical!r}, expected {BASE_URL + target!r}")
+    if "noindex" not in page.meta.get("robots", ""):
+        problems.append(f"{name}: is not marked noindex")
+    if not (DIST / target).is_file():
+        problems.append(f"{name}: redirects to a missing page, {target}")
+    return problems
+
+
 def main() -> int:
     problems: list[str] = []
     pages = {p.name: p for p in DIST.glob("*.html")}
@@ -78,8 +100,10 @@ def main() -> int:
     listed = set(re.findall(r"<loc>([^<]+)</loc>", sitemap))
     if "404.html" not in pages:
         problems.append("custom 404.html is missing from the build output")
+    for name, target in REDIRECTS.items():
+        problems += check_redirect(name, target)
     for name, path in pages.items():
-        if name == "404.html":
+        if name == "404.html" or name in REDIRECTS:
             continue
         page = Page()
         page.feed(path.read_text(encoding="utf-8"))

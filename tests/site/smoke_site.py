@@ -43,7 +43,7 @@ def check_navigation(browser: Browser, base: str) -> None:
         page.reload()
         expect(page.locator("html")).to_have_attribute("data-theme", "light")
         page.locator("header nav:not(.mobile-nav)").get_by_text("Install", exact=True).click()
-        expect(page).to_have_url(base + "get-started.html")
+        expect(page).to_have_url(base + "install.html")
         expect(page.locator('header nav:not(.mobile-nav) a[aria-current="page"]')).to_have_text("Install")
         expect(page.locator(".guide")).to_be_visible()
         expect(page.locator("html")).to_have_attribute("data-theme", "light")
@@ -94,10 +94,10 @@ def check_mobile_and_layout(browser: Browser, base: str) -> None:
             page = ctx.new_page()
             for width in [390, 768, 1024, 1440]:
                 page.set_viewport_size({"width": width, "height": 850})
-                for url in (base, base + "get-started.html"):
+                for url in (base, base + "install.html"):
                     page.goto(url)
                     assert_navigation_matches(page)
-                    active_label = "Install" if url.endswith("get-started.html") else "Home"
+                    active_label = "Install" if url.endswith("install.html") else "Home"
                     expect(page.locator('header nav:not(.mobile-nav) a[aria-current="page"]')).to_have_text(
                         active_label
                     )
@@ -116,7 +116,7 @@ def check_mobile_and_layout(browser: Browser, base: str) -> None:
                         expect(page.get_by_role("button", name="Close navigation menu")).to_have_attribute("aria-expanded", "true")
                         page.keyboard.press("Escape")
                         expect(page.get_by_role("button", name="Open navigation menu")).to_be_focused()
-                    if url.endswith("get-started.html"):
+                    if url.endswith("install.html"):
                         page.get_by_role("radio", name="pip", exact=True).click()
                         expect(page.locator(".shell code").first).to_contain_text("python3 -m venv")
                     else:
@@ -240,7 +240,7 @@ def check_hero(browser: Browser, base: str) -> None:
             box = page.locator(".hero-frame").bounding_box()
             assert box["y"] + box["height"] <= height, ("hero preview is below the fold", width, height, box)
         hero = page.locator(".hero-photo")
-        expect(hero.get_by_role("link", name="Install", exact=True)).to_have_attribute("href", "get-started.html")
+        expect(hero.get_by_role("link", name="Install", exact=True)).to_have_attribute("href", "install.html")
         hero.get_by_role("link", name="Look at the images").click()
         expect(page).to_have_url(re.compile("#images$"))
         expect(page.locator("#images h2")).to_be_in_viewport()
@@ -250,7 +250,7 @@ def check_evidence_link(browser: Browser, base: str) -> None:
     in_view = "() => Math.abs(document.querySelector('#evidence').getBoundingClientRect().top) < 200"
     with browser.new_context(viewport={"width": 1440, "height": 900}) as ctx:
         page = ctx.new_page()
-        for start in (base, base + "get-started.html"):
+        for start in (base, base + "install.html"):
             page.goto(start)
             page.locator("header nav:not(.mobile-nav)").get_by_text("Evidence", exact=True).click()
             page.wait_for_function(in_view, timeout=8000)
@@ -273,7 +273,7 @@ def check_candidate_status(browser: Browser, base: str) -> None:
         "data.html": [
             (".data-page", "the gold track matches asteroid 764647, but the match is unconfirmed."),
         ],
-        "get-started.html": [
+        "install.html": [
             ("#results", "This track matches asteroid 764647, an unconfirmed candidate."),
             ("#results", "This track is unidentified and also unconfirmed."),
         ],
@@ -293,7 +293,7 @@ def check_candidate_status(browser: Browser, base: str) -> None:
 def check_copy_fallback(browser: Browser, base: str) -> None:
     with browser.new_context() as ctx:
         page = ctx.new_page()
-        page.goto(base + "get-started.html")
+        page.goto(base + "install.html")
         page.evaluate("""() => {
             navigator.clipboard.writeText = async () => { throw new Error('Clipboard denied'); };
             document.execCommand = () => false;
@@ -329,7 +329,7 @@ def check_keyboard_access(browser: Browser, base: str) -> None:
         assert any("Run the example" in label for label in seen), seen
         expect(page.get_by_role("heading", name="Look through the images yourself")).to_be_visible()
         page = ctx.new_page()
-        page.goto(base + "get-started.html")
+        page.goto(base + "install.html")
         page.keyboard.press("Tab")
         expect(page.locator(".skip")).to_be_focused()
         for _ in range(24):
@@ -352,7 +352,7 @@ def check_install_guide(browser: Browser, base: str) -> None:
     with browser.new_context(reduced_motion="reduce", permissions=["clipboard-read", "clipboard-write"]) as ctx:
         page = ctx.new_page()
         page.set_viewport_size({"width": 1440, "height": 900})
-        page.goto(base + "get-started.html")
+        page.goto(base + "install.html")
         expect(page.locator(".guide-opening")).to_contain_text("At the end you will have a working install")
         # The description and the troubleshooting note follow the chosen method.
         for method, use, command in (
@@ -385,6 +385,24 @@ def check_install_guide(browser: Browser, base: str) -> None:
         expect(region).to_have_text("Copied to clipboard.")
         expect(page.locator(".toast")).to_be_visible()
         expect(page.locator(".toast-viewport")).to_have_attribute("aria-hidden", "true")
+
+
+def check_old_install_address(browser: Browser, base: str) -> None:
+    """get-started.html leads to install.html, with or without JavaScript."""
+    listed = sitemap_paths(base)
+    assert base + "install.html" in listed, listed
+    assert base + "get-started.html" not in listed, listed
+    for javascript in (True, False):
+        with browser.new_context(java_script_enabled=javascript) as ctx:
+            html = ctx.request.get(base + "get-started.html").text()
+            assert 'http-equiv="refresh" content="0; url=install.html"' in html, html
+            assert '<a href="install.html">Go to the install guide</a>' in html, html
+            assert 'name="robots" content="noindex"' in html, html
+            page = ctx.new_page()
+            page.goto(base + "get-started.html")
+            page.wait_for_url(base + "install.html")
+            if javascript:
+                expect(page.locator(".guide h1")).to_be_visible()
 
 
 def main(base: str) -> int:
@@ -461,7 +479,7 @@ def main(base: str) -> int:
                 block = blocks.nth(i)
                 expected = block.locator("code").inner_text().strip()
                 block.locator("[data-slot=copy-button]").click()
-                if url.endswith("get-started.html") and i == 0:
+                if url.endswith("install.html") and i == 0:
                     expect(block.locator("[data-slot=copy-button]")).to_have_attribute(
                         "aria-label", "Copied to clipboard"
                     )
@@ -485,6 +503,7 @@ def main(base: str) -> int:
             check_copy_fallback,
             check_keyboard_access,
             check_install_guide,
+            check_old_install_address,
         ):
             try:
                 check(browser, base)

@@ -25,7 +25,7 @@ The latest published Parallax release tag, including prereleases, is resolved fr
 
 ## Website structure
 
-The two HTML entries load the same `src/app/main.tsx` entry. Their `data-page` attributes select a route in `src/app/app.tsx`; app routes compose feature pages inside the shared page layout. This keeps the existing direct URLs without adding a client-side routing dependency. `npm run build` updates `public/sitemap.xml` from canonical links in root HTML entries before building.
+The two HTML entries load the same `src/app/main.tsx` entry. Their `data-page` attributes select a route in `src/app/app.tsx`; app routes compose feature pages inside the shared page layout. This keeps the existing direct URLs without adding a client-side routing dependency. `npm run build` updates `public/sitemap.xml` from canonical links in root HTML entries before building. `public/get-started.html` redirects the install guide's old address to `install.html`.
 
 Feature code lives in `src/features/`. `home/` owns the landing page, its image comparison, search diagram, plot data and projection. `installation/` owns the installation guide and its commands. Shared repository, release, page, and theme configuration is in `src/config/`. Shared header, footer, logo, and command display are in `src/components/`; theme state is in `src/hooks/use-theme.ts`. Import paths use the `@/` alias.
 

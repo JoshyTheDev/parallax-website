@@ -24,9 +24,9 @@ class UpdateSitemapTests(unittest.TestCase):
         )
         self.assertTrue(update_sitemap(self.root))
 
-        page = self.root / "get-started.html"
+        page = self.root / "install.html"
         page.write_text(
-            '<link rel="canonical" href="https://prllx.space/get-started.html">',
+            '<link rel="canonical" href="https://prllx.space/install.html">',
             encoding="utf-8",
         )
         self.assertTrue(update_sitemap(self.root))
@@ -40,7 +40,7 @@ class UpdateSitemapTests(unittest.TestCase):
             urls,
             [
                 "https://prllx.space/",
-                "https://prllx.space/get-started.html",
+                "https://prllx.space/install.html",
             ],
         )
         self.assertFalse(update_sitemap(self.root))

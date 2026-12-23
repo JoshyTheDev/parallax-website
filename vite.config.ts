@@ -71,7 +71,7 @@ export default defineConfig(async ({ mode }) => {
       rollupOptions: {
         input: {
           home: "index.html",
-          install: "get-started.html",
+          install: "install.html",
           privacy: "privacy.html",
           data: "data.html",
           accessibility: "accessibility.html",

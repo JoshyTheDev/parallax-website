@@ -6,7 +6,7 @@ export const SITE = {
   releaseTag: __SITE_RELEASE_TAG__,
   themePreferenceKey: "parallax-home-theme",
   homePage: "index.html",
-  installPage: "get-started.html",
+  installPage: "install.html",
   accessibilityPage: "accessibility.html",
 } as const;
 
