@@ -365,7 +365,7 @@ export function HomeHero() {
               Install
             </a>
           </div>
-          <HeroFrame playing={!paused && !reduced} />
+          <HeroFrame playing={!paused} still={reduced} light={light} />
         </div>
       </div>
       {!reduced && (
