@@ -13,7 +13,7 @@
     "format:check": "prettier --check \"**/*.{js,jsx,ts,tsx,css,json,html,md,yml,yaml}\"",
     "test:sitemap": "python3 -m unittest discover -s tests/site -p 'test_*.py'",
     "test:a11y": "python3 tests/site/accessibility_test.py",
-    "validate:html": "html-validate index.html get-started.html privacy.html data.html accessibility.html public/404.html"
+    "validate:html": "html-validate index.html install.html public/get-started.html privacy.html data.html accessibility.html 404.html"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",

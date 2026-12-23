@@ -21,7 +21,7 @@ def claims(text: str) -> list[tuple[int, str]]:
 
 
 def main() -> int:
-    files = [REPO / "get-started.html", REPO / "src" / "app" / "routes" / "installation.tsx"]
+    files = [REPO / "install.html", REPO / "src" / "app" / "routes" / "installation.tsx"]
     files += sorted(path for path in GUIDE.rglob("*") if path.is_file())
     found = [
         f"{path.relative_to(REPO)}:{line}: {word}"
