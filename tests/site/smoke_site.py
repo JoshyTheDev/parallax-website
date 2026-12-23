@@ -405,22 +405,33 @@ def check_old_install_address(browser: Browser, base: str) -> None:
                 expect(page.locator(".guide h1")).to_be_visible()
 
 
+def check_not_found(browser: Browser, base: str) -> None:
+    """The 404 page has the shared header and footer, and its links work at any address."""
+    read_links = "links => links.map(link => [link.textContent.trim(), new URL(link.href).href])"
+    with browser.new_context(reduced_motion="reduce") as ctx:
+        page = ctx.new_page()
+        page.goto(base + "privacy.html")
+        shared = page.locator("header a, footer a:not(.back-to-top)").evaluate_all(read_links)
+        response = page.goto(base + "404.html")
+        assert response is not None and response.ok, "custom 404 document could not be loaded directly"
+        html = response.text()
+        # GitHub Pages serves this document in place of any missing page.
+        missing = base + "missing/page"
+        page.route(missing, lambda route: route.fulfill(status=404, content_type="text/html", body=html))
+        for url in (base + "404.html", missing):
+            page.goto(url)
+            expect(page.get_by_role("heading", name="Page not found")).to_be_visible()
+            assert page.locator("header a, footer a:not(.back-to-top)").evaluate_all(read_links) == shared, url
+            links = page.locator("main a").evaluate_all(read_links)
+            assert links == [["Home", base + "index.html"], ["Install", base + "install.html"]], (url, links)
+
+
 def main(base: str) -> int:
     base = base.rstrip("/") + "/"
     problems: list[str] = []
     checked: set[str] = set()
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        error_page = browser.new_page()
-        error_response = error_page.goto(base + "404.html")
-        expect(error_page.get_by_role("heading", name="Page not found")).to_be_visible()
-        expect(error_page.locator(".not-found-header .logo")).to_be_visible()
-        expect(error_page.locator("footer.site-footer")).to_be_visible()
-        expect(error_page.locator(".not-found-header nav")).to_have_count(0)
-        expect(error_page.get_by_role("link", name="Return to the Parallax home page")).to_have_attribute("href", "index.html")
-        if error_response is None or error_response.status >= 400:
-            problems.append("custom 404 document could not be loaded directly")
-        error_page.close()
         for url in sitemap_paths(base):
             ctx = browser.new_context(permissions=["clipboard-read", "clipboard-write"], reduced_motion="reduce")
             page = ctx.new_page()
@@ -504,6 +515,7 @@ def main(base: str) -> int:
             check_keyboard_access,
             check_install_guide,
             check_old_install_address,
+            check_not_found,
         ):
             try:
                 check(browser, base)

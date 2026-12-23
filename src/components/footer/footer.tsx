@@ -19,10 +19,10 @@ export function Footer() {
                   {link.label}
                 </a>
               ))}
-              <a href="data.html">Data sources</a>
+              <a href={SITE.dataPage}>Data sources</a>
             </div>
             <div className="footer-nav-column">
-              <a href="privacy.html">Privacy</a>
+              <a href={SITE.privacyPage}>Privacy</a>
               <a href={SITE.accessibilityPage}>Accessibility</a>
               <a
                 className="footer-social"
